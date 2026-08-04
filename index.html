@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ofeefee — My Customers &amp; Customer Payments (Draft v2)</title>
+<style>
+  :root{
+    --red:#E8232B; --red-soft:#FBD6D8; --pink:#FDE4E6;
+    --navy:#143C4E; --grey:#8C9AA3; --line:#E6EAEC;
+    --green:#2BA84A; --green-soft:#DFF3E3;
+    --yellow:#FFD400; --yellow-soft:#FFF4C2;
+    --dark:#3E3E3E; --bg:#F4F6F7; --card:#FFFFFF;
+    --blue:#1B6FD6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Roboto,-apple-system,"Segoe UI",Arial,sans-serif;background:#EDEFF1;color:var(--navy);padding:40px 24px 80px}
+  .page-head{max-width:1500px;margin:0 auto 30px}
+  .page-head h1{font-size:30px;letter-spacing:-.5px}
+  .page-head p{color:#5B6B76;font-size:15px;margin-top:8px;max-width:860px;line-height:1.55}
+  .legend{max-width:1500px;margin:0 auto 20px;background:#fff;border-radius:14px;padding:18px 22px;font-size:13px;color:#5B6B76;line-height:1.7}
+  .legend b{color:var(--navy)}
+  .legend .ttl{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:8px}
+  .maths{max-width:1500px;margin:0 auto 40px;background:#143C4E;color:#fff;border-radius:14px;padding:18px 22px;font-size:13px;line-height:1.75}
+  .maths .ttl{font-size:14px;font-weight:700;margin-bottom:8px}
+  .maths code{background:rgba(255,255,255,.12);padding:2px 7px;border-radius:5px;font-size:12.5px}
+  .maths .hi{color:var(--yellow);font-weight:700}
+  .grid{max-width:1500px;margin:0 auto;display:flex;flex-wrap:wrap;gap:40px;justify-content:flex-start}
+  .slot{width:360px}
+  .slot h3{font-size:15px;margin-bottom:4px}
+  .slot .cap{font-size:12.5px;color:#6B7A85;line-height:1.5;margin-bottom:14px;min-height:34px}
+  .note{margin-top:14px;background:#fff;border-left:3px solid var(--yellow);border-radius:0 10px 10px 0;padding:11px 13px;font-size:12px;color:#5B6B76;line-height:1.55}
+  .note b{color:var(--navy)}
+  .note.q{border-left-color:var(--red)}
+
+  /* ---------- phone ---------- */
+  .phone{width:360px;height:720px;background:var(--bg);border-radius:26px;box-shadow:0 8px 26px rgba(0,0,0,.16);overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .status{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:11px;color:#4A5A64;background:var(--bg);flex:0 0 auto}
+  .appbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:12px 16px 14px;background:var(--bg)}
+  .appbar .back{font-size:20px;color:var(--navy);line-height:1}
+  .appbar .title{font-size:20px;font-weight:700;flex:1}
+  .appbar .ico{width:22px;height:22px;position:relative;color:var(--navy);font-size:16px;text-align:center}
+  .appbar .dot{position:absolute;top:-1px;right:-1px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+  .body{flex:1;overflow:hidden;padding:0 14px 8px;position:relative}
+  .scroll{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:20px}
+  .scroll::-webkit-scrollbar{width:5px}
+  .scroll::-webkit-scrollbar-thumb{background:#C7D0D5;border-radius:4px}
+  .fade{position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(to bottom,rgba(244,246,247,0),var(--bg));pointer-events:none}
+  .tabbar{flex:0 0 auto;height:62px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding:0 10px}
+  .tabbar .t{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--grey);font-weight:600}
+  .tabbar .t.on{color:var(--navy)}
+  .tabbar .t.on .b{background:var(--red);color:#fff}
+  .tabbar .b{width:56px;height:30px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:15px}
+
+  /* ---------- components ---------- */
+  .card{background:var(--card);border-radius:16px;box-shadow:0 1px 3px rgba(20,60,78,.09);padding:14px;margin-bottom:12px}
+  .card h4{font-size:15.5px;margin-bottom:10px}
+  .sep{height:1px;background:var(--line);margin:10px 0}
+
+  .search{background:#fff;border:1px solid var(--line);border-radius:14px;height:44px;display:flex;align-items:center;gap:9px;padding:0 13px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,60,78,.07)}
+  .search span{color:var(--grey);font-size:14px}
+  .search .mag{color:var(--red);font-size:15px}
+
+  .summary{background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,60,78,.09)}
+  .summary .big{font-size:17px;font-weight:700}
+  .summary .row{display:flex;justify-content:space-between;color:var(--grey);font-size:12.5px;margin-top:5px}
+
+  .chips{display:flex;gap:8px;margin-bottom:12px}
+  .chip{flex:1;height:38px;border:1px solid var(--line);background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:var(--navy)}
+  .chip.on{background:var(--red);border-color:var(--red);color:#fff}
+  .chip.sm{font-size:12px}
+
+  .segment{display:flex;background:#E4E8EA;border-radius:12px;padding:4px;margin-bottom:12px}
+  .segment div{flex:1;text-align:center;padding:8px 0;font-size:13px;font-weight:700;color:#6B7A85;border-radius:9px}
+  .segment div.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+  .alert{border:1px solid var(--red);background:#FDECEE;border-radius:14px;padding:12px 13px;display:flex;gap:10px;margin-bottom:12px}
+  .alert .tri{color:var(--red);font-size:16px;line-height:1.2}
+  .alert p{font-size:12.5px;line-height:1.5;color:var(--navy)}
+  .alert.amber{border-color:#E0A800;background:#FFF9E3}
+  .alert.amber .tri{color:#C79100}
+
+  .kv{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .kv .i{width:22px;text-align:center;font-size:13px;font-weight:800}
+  .kv .k{color:var(--grey);font-size:13px;flex:1}
+  .kv .v{font-size:13.5px;font-weight:700;padding:5px 9px;border-radius:7px;background:#F1F4F5;max-width:170px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .v.g{background:var(--green-soft)} .v.r{background:var(--pink)} .v.y{background:var(--yellow-soft)}
+  .i.g{color:var(--green)} .i.r{color:var(--red)} .i.b{color:var(--blue)} .i.y{color:#C79100}
+
+  .btn{height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;font-weight:700;margin-top:4px}
+  .btn.call{border:1.5px solid var(--navy);color:var(--navy);background:#fff}
+  .btn.callp{background:var(--green);color:#fff;border:none}
+  .btn.rehab{border:1.5px solid var(--green);color:var(--green);background:#fff}
+  .btn.repo{border:1.5px solid var(--blue);color:var(--blue);background:#fff}
+  .btn.sms{border:1.5px solid var(--grey);color:#5B6B76;background:#fff}
+  .btnrow{display:flex;gap:9px;margin-top:9px}
+  .btnrow .btn{flex:1;margin-top:0;font-size:13.5px}
+
+  .bar{height:9px;border-radius:6px;background:#E4E8EA;overflow:hidden;margin:7px 0 5px;position:relative}
+  .bar i{display:block;height:100%;border-radius:6px;background:var(--green)}
+  .bar .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--navy);left:75%}
+  .barlbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--grey)}
+
+  .row{background:#fff;border-radius:14px;padding:12px 13px;margin-bottom:10px;box-shadow:0 1px 3px rgba(20,60,78,.09)}
+  .row .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .row .nm{font-size:14.5px;font-weight:700;line-height:1.3}
+  .row .cn{font-size:11.5px;color:var(--grey);margin-top:2px}
+  .pill{font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:20px;white-space:nowrap}
+  .pill.lock{background:var(--pink);color:var(--red)}
+  .pill.on{background:var(--green-soft);color:#1D8237}
+  .pill.due{background:var(--yellow-soft);color:#8A6A00}
+  .pill.done{background:#E7EBED;color:#5B6B76}
+  .pillstack{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+  .pill.par10{background:#EEF1F3;color:#5B6B76}
+  .pill.par30{background:var(--yellow-soft);color:#8A6A00}
+  .pill.par90{background:var(--pink);color:var(--red)}
+  .donetxt{color:var(--grey);font-weight:600}
+  .ask{background:var(--yellow-soft);border:1px solid #EFDC94;border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .ask .l{font-size:11.5px;color:#8A6A00;font-weight:700;line-height:1.3}
+  .ask .n{font-size:18px;font-weight:800;color:#6E5500}
+  .foot2{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--grey)}
+  .foot2 b{color:#5B6B76;font-weight:700}
+  .chev{color:#B9C4CA;font-size:22px;line-height:1;margin-left:6px;align-self:center}
+  .repohint{margin-top:8px;font-size:11.5px;color:#5B6B76;background:#EEF1F3;border-radius:9px;padding:7px 10px;line-height:1.4;display:flex;gap:7px;align-items:center}
+  .repohint .ic{color:var(--blue);font-size:12px}
+  .gap{text-align:center;color:#B9C4CA;font-size:15px;letter-spacing:4px;margin:0 0 10px}
+  .row .meta{display:flex;justify-content:space-between;margin-top:9px;font-size:12px;color:var(--grey)}
+  .row .meta b{color:var(--navy);font-weight:700}
+  .rank{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .rankwrap{display:flex;gap:9px;align-items:flex-start}
+
+  .earn{background:#143C4E;border-radius:16px;padding:14px;margin-bottom:12px;color:#fff}
+  .earn h5{font-size:12px;font-weight:700;opacity:.75;letter-spacing:.4px;text-transform:uppercase;margin-bottom:11px}
+  .earn .two{display:flex;gap:10px}
+  .earn .b1{flex:1;background:rgba(255,255,255,.09);border-radius:11px;padding:10px}
+  .earn .b1 .n{font-size:16px;font-weight:800}
+  .earn .b1 .l{font-size:10.5px;opacity:.72;margin-top:3px;line-height:1.35}
+  .earn .b1.hi{background:var(--yellow);color:#3A3000}
+  .earn .b1.hi .l{opacity:.8}
+  .earn .foot{font-size:11px;opacity:.78;margin-top:10px;line-height:1.5}
+  .earn .bar{background:rgba(255,255,255,.18);margin-top:12px}
+  .earn .bar i{background:var(--yellow)}
+  .earn .bar .mark{background:#fff}
+  .earn .barlbl{color:rgba(255,255,255,.75)}
+
+  .payoff{background:var(--green-soft);border:1px solid #B6E4C2;border-radius:14px;padding:13px;margin-bottom:12px}
+  .payoff .l{font-size:12px;color:#1D6B33;line-height:1.45}
+  .payoff .n{font-size:24px;font-weight:800;color:#166B2E;margin:5px 0 2px}
+  .payoff .s{font-size:11.5px;color:#3E7A50}
+
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tool{background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(20,60,78,.09);height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:8px;text-align:center;position:relative}
+  .tool .ci{width:56px;height:56px;border-radius:50%;background:var(--red-soft);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--red)}
+  .tool .tl{font-size:14.5px;font-weight:700;line-height:1.25}
+  .tool.new{outline:2px dashed var(--yellow);outline-offset:-2px}
+  .tool.new::after{content:"NEW";position:absolute;top:8px;left:8px;background:var(--yellow);color:#3A3000;font-size:9px;font-weight:800;padding:2px 6px;border-radius:20px}
+  .badge{position:absolute;top:10px;right:10px;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:20px;height:20px;border-radius:20px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+  .stack{font-size:11.5px;color:var(--grey);margin:2px 0 10px;font-weight:700;letter-spacing:.3px}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>Ofeefee — My Customers &amp; Customer Payments</h1>
+  <p>Draft v4 · five screens in the existing Fanilo app style. Two new Tools tiles; Customer Details is a sub-page reached by tapping any customer from either list. All figures reconcile off one worked contract so the commission maths can be checked line by line.</p>
+  <p style="margin-top:10px;color:#8A6A00;background:var(--yellow-soft);display:inline-block;padding:7px 13px;border-radius:8px;font-size:13px;font-weight:600">↕ The phone screens scroll — scroll inside a frame to see the rest of each page.</p>
+</div>
+
+<div class="legend">
+  <div class="ttl">Worked example — contract A22653600, Philibert RASAFIDINA</div>
+  <b>Product</b> Spark Start 12W &nbsp;·&nbsp; <b>Unlock price</b> Ar 597,500 &nbsp;·&nbsp; <b>Paid off</b> 62% (Ar 370,450 paid, Ar 227,050 outstanding) &nbsp;·&nbsp; <b>Status</b> Locked, 35 days in arrears
+</div>
+
+<div class="maths">
+  <div class="ttl">How the commission figures on these screens are derived</div>
+  Lifetime commission = <code>597,500 × 8% = 47,800</code> repayment commission &nbsp;+&nbsp; <code>18,000</code> pledge-video bonus (paid on sale day) &nbsp;=&nbsp; <span class="hi">Ar 65,800</span><br>
+  The 47,800 is fully earned by the time the contract is <b>75% paid off</b>, so it accrues at <code>47,800 ÷ (75% × 597,500) = 10.67%</code> of every Ariary the customer repays — i.e. <span class="hi">Ar 10.67 for every Ar 100 repaid</span>, until 75%.<br>
+  At 62% paid off: <code>370,450 × 10.67% = 39,515</code> repayment commission, <b>+ 18,000</b> bonus = <span class="hi">Ar 57,515 earned so far</span>.<br>
+  Still to earn: <code>65,800 − 57,515 = </code><span class="hi">Ar 8,285</span> — released over the next <b>Ar 77,675</b> of customer payments, at which point the contract hits 75% and commission is complete.
+</div>
+
+<div class="grid">
+
+<!-- ============ 1. TOOLS ============ -->
+<div class="slot">
+  <h3>1 · Tools (updated)</h3>
+  <div class="cap">Two new tiles. Count badges show work waiting before the agent taps anything.</div>
+  <div class="phone">
+    <div class="status"><span>10:37</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="title">Tools</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="tools">
+        <div class="tool new"><div class="ci">👥</div><div class="tl">My Customers</div></div>
+        <div class="tool new"><div class="badge">52</div><div class="ci">📅</div><div class="tl">Customer Payments</div></div>
+        <div class="tool"><div class="badge">40</div><div class="ci">👤</div><div class="tl">Customers in Arrears</div></div>
+        <div class="tool"><div class="ci">👛</div><div class="tl">Wallet Permission</div></div>
+        <div class="tool"><div class="ci">📄</div><div class="tl">Contract &amp; Rules</div></div>
+        <div class="tool"><div class="ci">💳</div><div class="tl">Payment Details</div></div>
+        <div class="tool"><div class="ci">📊</div><div class="tl">Sales Management</div></div>
+        <div class="tool"><div class="ci">🛡</div><div class="tl">Sales Permissions</div></div>
+      </div>
+    </div><div class="fade"></div></div>
+    <div class="tabbar">
+      <div class="t"><div class="b">🏠</div>Home</div>
+      <div class="t on"><div class="b">🔧</div>Tools</div>
+      <div class="t"><div class="b">👤</div>Details</div>
+    </div>
+  </div>
+  <div class="note"><b>Order changed:</b> the four customer/money tiles now sit above the reference tiles (Contract &amp; Rules, Sales Management). Repayment management is the daily job; contract rules are looked up once a month.</div>
+</div>
+
+<!-- ============ 2. MY CUSTOMERS ============ -->
+<div class="slot">
+  <h3>2 · My Customers</h3>
+  <div class="cap">Search by name or contract number across the whole portfolio. Tapping any row opens Customer Details.</div>
+  <div class="phone">
+    <div class="status"><span>10:41</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="back">←</div><div class="title">My Customers</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="search"><span class="mag">🔍</span><span>Search name or contract number…</span></div>
+      <div class="summary">
+        <div class="big">333 customers</div>
+        <div class="row"><span>281 enabled</span><span>52 locked</span><span>40 in PAR30</span></div>
+      </div>
+      <div class="chips">
+        <div class="chip on sm">All</div>
+        <div class="chip sm">Enabled</div>
+        <div class="chip sm">Locked</div>
+      </div>
+
+      <div class="row">
+        <div class="top">
+          <div><div class="nm">Philibert RASAFIDINA</div><div class="cn">A22653600 · Spark Start 12W</div></div>
+          <div class="pill lock">LOCKED</div>
+        </div>
+        <div class="bar"><i style="width:62%"></i><span class="mark"></span></div>
+        <div class="meta"><span>62% paid off</span><span>Outstanding <b>Ar 227,050</b></span></div>
+      </div>
+
+      <div class="row">
+        <div class="top">
+          <div><div class="nm">Naina RAZAFY</div><div class="cn">A31009822 · Spark Start 12W</div></div>
+          <div class="pill on">ENABLED</div>
+        </div>
+        <div class="bar"><i style="width:78%"></i><span class="mark"></span></div>
+        <div class="meta"><span>78% paid off</span><span>Outstanding <b>Ar 131,450</b></span></div>
+      </div>
+
+      <div class="row">
+        <div class="top">
+          <div><div class="nm">Herivola Robel RAKOTO</div><div class="cn">A46400086 · Spark Start 12W</div></div>
+          <div class="pill lock">LOCKED</div>
+        </div>
+        <div class="bar"><i style="width:64%"></i><span class="mark"></span></div>
+        <div class="meta"><span>64% paid off</span><span>Outstanding <b>Ar 215,100</b></span></div>
+      </div>
+
+      <div class="row">
+        <div class="top">
+          <div><div class="nm">Miora ANDRIANJAFY</div><div class="cn">A67341250 · Spark Start 12W</div></div>
+          <div class="pill on">ENABLED</div>
+        </div>
+        <div class="bar"><i style="width:41%"></i><span class="mark"></span></div>
+        <div class="meta"><span>41% paid off</span><span>Outstanding <b>Ar 352,525</b></span></div>
+      </div>
+    </div><div class="fade"></div></div>
+    <div class="tabbar">
+      <div class="t"><div class="b">🏠</div>Home</div>
+      <div class="t on"><div class="b">🔧</div>Tools</div>
+      <div class="t"><div class="b">👤</div>Details</div>
+    </div>
+  </div>
+  <div class="note"><b>The dark notch on each progress bar is the 75% line</b> — the point where the agent's commission is fully earned. It costs nothing to draw and it silently teaches the rule every time an agent opens the list. Naina at 78% is already past it; Philibert at 62% is not.</div>
+</div>
+
+<!-- ============ 3. CUSTOMER DETAILS ============ -->
+<div class="slot">
+  <h3>3 · Customer Details</h3>
+  <div class="cap">One page, reached from both My Customers and Customer Payments. The amber and green blocks only appear when the customer is locked.</div>
+  <div class="phone">
+    <div class="status"><span>10:43</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="back">←</div><div class="title">Customer Details</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="card">
+        <div class="kv"><span class="i g">👤</span><span class="k">Customer Name</span><span class="v g">Philibert RASAFIDINA</span></div>
+        <div class="kv"><span class="i g">#</span><span class="k">Contract</span><span class="v g">A22653600</span></div>
+        <div class="kv"><span class="i b">📦</span><span class="k">Product</span><span class="v">Spark Start 12W</span></div>
+        <div class="kv"><span class="i b">📅</span><span class="k">Signing Date</span><span class="v">14 Mar 2025</span></div>
+        <div class="kv"><span class="i r">🔒</span><span class="k">Status</span><span class="v r">LOCKED · 35 days</span></div>
+        <div class="sep"></div>
+        <div class="kv"><span class="i r">Ar</span><span class="k">Outstanding Balance</span><span class="v r">227,050</span></div>
+        <div class="bar"><i style="width:62%"></i><span class="mark"></span></div>
+        <div class="barlbl"><span><b style="color:var(--navy)">62%</b> paid off</span><span>Ar 370,450 of 597,500</span></div>
+        <div class="ask"><div class="l">Amount to pay</div><div class="n">Ar 24,000</div></div>
+      </div>
+
+      <div class="payoff">
+        <div class="l">If Philibert pays <b>Ar 24,000</b> today, you earn</div>
+        <div class="n">+ Ar 2,560</div>
+        <div class="s">Paid into your wallet this commission week</div>
+      </div>
+
+      <div class="earn">
+        <h5>Your commission on this contract</h5>
+        <div class="two">
+          <div class="b1"><div class="n">Ar 57,515</div><div class="l">Earned so far</div></div>
+          <div class="b1 hi"><div class="n">Ar 8,285</div><div class="l">Still to earn</div></div>
+        </div>
+        <div class="bar"><i style="width:87.4%"></i></div>
+        <div class="barlbl"><span>Lifetime commission Ar 65,800</span><span>87% released</span></div>
+        <div class="foot">Serve this customer well until they are fully paid off, so they never hurt your wallet permission.</div>
+      </div>
+
+      <div class="btn callp">📞 Call customer now</div>
+      <div class="btnrow">
+        <div class="btn rehab">Rehabilitate</div>
+        <div class="btn repo">Repossess</div>
+      </div>
+    </div><div class="fade"></div></div>
+    <div class="tabbar">
+      <div class="t"><div class="b">🏠</div>Home</div>
+      <div class="t on"><div class="b">🔧</div>Tools</div>
+      <div class="t"><div class="b">👤</div>Details</div>
+    </div>
+  </div>
+  <div class="note q"><b>This page absorbed the old "Overdue Payment" screen.</b> Once tapping a Customer Payments card lands here, a separate arrears detail page has no entry point and no unique content — so it is gone, and the amber and green blocks appear here instead when a customer is locked. Five screens, not six.<br><br><b>Repossess is a handover, not an action.</b> The button stays because PAR 30+ agents need the route, but everything about the repossession process — including its commission consequence — belongs to the separate repossession project. This page ends at the tap.<br><br><b>Still worth watching:</b> the customer is 62% through the contract but the agent is 87% through their commission. The two bars deliberately differ.</div>
+</div>
+
+<!-- ============ 4. OVERDUE LIST ============ -->
+<div class="slot">
+  <h3>4 · Customer Payments → Overdue</h3>
+  <div class="cap">Ranked by outstanding receivable value — same order as the arrears pages, and the order that moves the wallet band.</div>
+  <div class="phone">
+    <div class="status"><span>10:45</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="back">←</div><div class="title">Customer Payments</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="segment"><div class="on">Overdue (52)</div><div>Upcoming (18)</div></div>
+
+      <div class="payoff">
+        <div class="l">If every overdue customer pays what they owe:</div>
+        <div class="n">+ Ar 96,400</div>
+        <div class="s">goes into your wallet</div>
+      </div>
+
+      <div class="alert amber">
+        <div class="tri">⚑</div>
+        <p>You are on <b>60% of Weekly</b> — 40% of everything you earn is held back.<br>Get the <b>top 3</b> on this list to pay or repossess to reach <b>80%</b>. Start at the top.</p>
+      </div>
+
+      <div class="chips">
+        <div class="chip on sm">All 52</div>
+        <div class="chip sm">PAR30+</div>
+        <div class="chip sm">PAR90+</div>
+      </div>
+
+      <div class="row">
+        <div class="rankwrap"><div class="rank">1</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Philibert RASAFIDINA</div><div class="cn">A22653600 · 35 days late</div></div>
+            <div class="pillstack"><div class="pill par30">PAR 30</div></div><div class="chev">›</div>
+          </div>
+          <div class="ask"><div class="l">Amount to pay</div><div class="n">Ar 24,000</div></div>
+          <div class="foot2"><span style="color:var(--green)">You will earn <b style="color:var(--green)">Ar 2,560</b></span></div>        </div></div>
+      </div>
+
+      <div class="row">
+        <div class="rankwrap"><div class="rank">2</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Herivola Robel RAKOTO</div><div class="cn">A46400086 · 38 days late</div></div>
+            <div class="pillstack"><div class="pill par30">PAR 30</div></div><div class="chev">›</div>
+          </div>
+          <div class="ask"><div class="l">Amount to pay</div><div class="n">Ar 22,000</div></div>
+          <div class="foot2"><span style="color:var(--green)">You will earn <b style="color:var(--green)">Ar 2,347</b></span></div>        </div></div>
+      </div>
+
+      <div class="row">
+        <div class="rankwrap"><div class="rank">3</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Arsène RAMANANDRAIBE</div><div class="cn">A72673955 · 27 days late</div></div>
+            <div class="pillstack"><div class="pill par10">PAR 10</div></div><div class="chev">›</div>
+          </div>
+          <div class="ask"><div class="l">Amount to pay</div><div class="n">Ar 20,000</div></div>
+          <div class="foot2"><span style="color:var(--green)">You will earn <b style="color:var(--green)">Ar 2,133</b></span></div>
+        </div></div>
+      </div>
+
+      <div class="gap">· · ·</div>
+
+      <div class="row">
+        <div class="rankwrap"><div class="rank">11</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Florine RASOANORO</div><div class="cn">A84478381 · 151 days late</div></div>
+            <div class="pillstack"><div class="pill par90">PAR 90</div></div><div class="chev">›</div>
+          </div>
+          <div class="ask"><div class="l">Amount to pay</div><div class="n">Ar 34,000</div></div>
+          <div class="foot2"><span class="donetxt">Commission complete</span></div>        </div></div>
+      </div>
+    </div><div class="fade"></div></div>
+    <div class="tabbar">
+      <div class="t"><div class="b">🏠</div>Home</div>
+      <div class="t on"><div class="b">🔧</div>Tools</div>
+      <div class="t"><div class="b">👤</div>Details</div>
+    </div>
+  </div>
+  <div class="note"><b>One money figure per card.</b> Name, contract, days late, PAR chip, <i>Amount to pay</i>, <i>You will earn</i>. Nothing else. Contract total, % paid and the repossession option all live on Customer Details, one tap away.<br><br><b>Every row carries a PAR chip</b>, not just Florine — otherwise the finished contract reads as a broken row rather than a normal category, and agents skip it.<br><br><b>The banner leads with the forfeit.</b> Florine earns Ar 0 directly, but she is one of 40 PAR30 contracts holding back 40% of the agent's <i>entire</i> weekly wallet. Stated once at the top rather than repeated on every card.</div>
+  <div class="note q"><b>Why Florine is now rank 11, not 4.</b> With a single product at Ar 597,500, a customer past 75% paid can only have a small balance left — hers is Ar 71,700. The list is ranked by outstanding receivable, so she cannot sit near the top. The "· · ·" marks the rows scrolled past. If your real portfolio has customers this far through a contract <i>and</i> deep in PAR90, they will always appear low on this list — which is worth knowing, because they are exactly the contracts that quietly pin an agent's wallet band while never surfacing at the top of the page.</div>
+</div>
+
+<!-- ============ 5. UPCOMING ============ -->
+<div class="slot">
+  <h3>5 · Customer Payments → Upcoming</h3>
+  <div class="cap">Next 7 days, soonest first. The prevention screen — it stops customers reaching the Overdue tab.</div>
+  <div class="phone">
+    <div class="status"><span>10:49</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="back">←</div><div class="title">Customer Payments</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="segment"><div>Overdue (52)</div><div class="on">Upcoming (18)</div></div>
+
+      <div class="payoff">
+        <div class="l">Due in the next 7 days · 18 customers</div>
+        <div class="n">+ Ar 82,100</div>
+        <div class="s">your commission if they all pay on time</div>
+      </div>
+
+      <div class="alert amber">
+        <div class="tri">⚑</div>
+        <p>Call these customers <b>before</b> the due date. A customer who never locks never costs you a wallet band.</p>
+      </div>
+
+      <div class="stack">DUE IN 2 DAYS · FRI 31 JUL</div>
+      <div class="row">
+        <div class="top">
+          <div><div class="nm">Naina RAZAFY</div><div class="cn">A31009822 · Spark Start 12W</div></div>
+          <div class="pill due">2 DAYS</div>
+        </div>
+        <div class="meta"><span>Due <b>Ar 48,000</b></span><span style="color:var(--green)">You earn <b style="color:var(--green)">Ar 5,120</b></span></div>
+        <div class="btnrow"><div class="btn sms">💬 Remind</div><div class="btn call">📞 Call</div></div>
+      </div>
+
+      <div class="stack">DUE IN 3 DAYS · SAT 1 AUG</div>
+      <div class="row">
+        <div class="top">
+          <div><div class="nm">Miora ANDRIANJAFY</div><div class="cn">A67341250 · Spark Start 12W</div></div>
+          <div class="pill due">3 DAYS</div>
+        </div>
+        <div class="meta"><span>Due <b>Ar 55,000</b></span><span style="color:var(--green)">You earn <b style="color:var(--green)">Ar 5,867</b></span></div>
+        <div class="btnrow"><div class="btn sms">💬 Remind</div><div class="btn call">📞 Call</div></div>
+      </div>
+
+      <div class="stack">DUE IN 5 DAYS · MON 3 AUG</div>
+      <div class="row">
+        <div class="top">
+          <div><div class="nm">Tantely RABEMANANJARA</div><div class="cn">A19887301 · Spark Start 12W</div></div>
+          <div class="pill due">5 DAYS</div>
+        </div>
+        <div class="meta"><span>Due <b>Ar 40,000</b></span><span style="color:var(--green)">You earn <b style="color:var(--green)">Ar 4,267</b></span></div>
+      </div>
+    </div><div class="fade"></div></div>
+    <div class="tabbar">
+      <div class="t"><div class="b">🏠</div>Home</div>
+      <div class="t on"><div class="b">🔧</div>Tools</div>
+      <div class="t"><div class="b">👤</div>Details</div>
+    </div>
+  </div>
+  <div class="note"><b>Why "Remind" sits next to "Call".</b> 18 pre-emptive calls for a few thousand Ariary each is poor economics for an agent. A one-tap templated SMS makes prevention cheap enough that they will actually do it — otherwise this tab is opened once and abandoned.</div>
+</div>
+
+</div>
+</body>
+</html>
