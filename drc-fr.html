@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ofeefee RDC — Mes Clients &amp; Mes Paiements</title>
+<style>
+  :root{
+    --red:#E8232B; --red-soft:#FBD6D8; --pink:#FDE4E6;
+    --navy:#143C4E; --grey:#8C9AA3; --line:#E6EAEC;
+    --green:#2BA84A; --green-soft:#DFF3E3;
+    --yellow:#FFD400; --yellow-soft:#FFF4C2;
+    --dark:#3E3E3E; --bg:#F4F6F7; --card:#FFFFFF;
+    --blue:#1B6FD6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Roboto,-apple-system,"Segoe UI",Arial,sans-serif;background:#EDEFF1;color:var(--navy);padding:40px 24px 80px}
+  .page-head{max-width:1500px;margin:0 auto 30px}
+  .page-head h1{font-size:30px;letter-spacing:-.5px}
+  .page-head p{color:#5B6B76;font-size:15px;margin-top:8px;max-width:860px;line-height:1.55}
+  .legend{max-width:1500px;margin:0 auto 20px;background:#fff;border-radius:14px;padding:18px 22px;font-size:13px;color:#5B6B76;line-height:1.7}
+  .legend b{color:var(--navy)}
+  .legend .ttl{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:8px}
+  .maths{max-width:1500px;margin:0 auto 40px;background:#143C4E;color:#fff;border-radius:14px;padding:18px 22px;font-size:13px;line-height:1.75}
+  .maths .ttl{font-size:14px;font-weight:700;margin-bottom:8px}
+  .maths code{background:rgba(255,255,255,.12);padding:2px 7px;border-radius:5px;font-size:12.5px}
+  .maths .hi{color:var(--yellow);font-weight:700}
+  .grid{max-width:1500px;margin:0 auto;display:flex;flex-wrap:wrap;gap:40px;justify-content:flex-start}
+  .slot{width:360px}
+  .slot h3{font-size:15px;margin-bottom:4px}
+  .slot .cap{font-size:12.5px;color:#6B7A85;line-height:1.5;margin-bottom:14px;min-height:34px}
+  .note{margin-top:14px;background:#fff;border-left:3px solid var(--yellow);border-radius:0 10px 10px 0;padding:11px 13px;font-size:12px;color:#5B6B76;line-height:1.55}
+  .note b{color:var(--navy)}
+  .note.q{border-left-color:var(--red)}
+
+  /* ---------- phone ---------- */
+  .phone{width:360px;height:720px;background:var(--bg);border-radius:26px;box-shadow:0 8px 26px rgba(0,0,0,.16);overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .status{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:11px;color:#4A5A64;background:var(--bg);flex:0 0 auto}
+  .appbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:12px 16px 14px;background:var(--bg)}
+  .appbar .back{font-size:20px;color:var(--navy);line-height:1}
+  .appbar .title{font-size:20px;font-weight:700;flex:1}
+  .appbar .ico{width:22px;height:22px;position:relative;color:var(--navy);font-size:16px;text-align:center}
+  .appbar .dot{position:absolute;top:-1px;right:-1px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+  .body{flex:1;overflow:hidden;padding:0 14px 8px;position:relative}
+  .scroll{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:20px}
+  .scroll::-webkit-scrollbar{width:5px}
+  .scroll::-webkit-scrollbar-thumb{background:#C7D0D5;border-radius:4px}
+  .fade{position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(to bottom,rgba(244,246,247,0),var(--bg));pointer-events:none}
+  .tabbar{flex:0 0 auto;height:62px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding:0 10px}
+  .tabbar .t{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--grey);font-weight:600}
+  .tabbar .t.on{color:var(--navy)}
+  .tabbar .t.on .b{background:var(--red);color:#fff}
+  .tabbar .b{width:56px;height:30px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:15px}
+
+  /* ---------- components ---------- */
+  .card{background:var(--card);border-radius:16px;box-shadow:0 1px 3px rgba(20,60,78,.09);padding:14px;margin-bottom:12px}
+  .card h4{font-size:15.5px;margin-bottom:10px}
+  .sep{height:1px;background:var(--line);margin:10px 0}
+
+  .search{background:#fff;border:1px solid var(--line);border-radius:14px;height:44px;display:flex;align-items:center;gap:9px;padding:0 13px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,60,78,.07)}
+  .search span{color:var(--grey);font-size:14px}
+  .search .mag{color:var(--red);font-size:15px}
+
+  .summary{background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,60,78,.09)}
+  .summary .big{font-size:17px;font-weight:700}
+  .summary .row{display:flex;justify-content:space-between;color:var(--grey);font-size:12.5px;margin-top:5px}
+
+  .chips{display:flex;gap:8px;margin-bottom:12px}
+  .chip{flex:1;height:38px;border:1px solid var(--line);background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:var(--navy)}
+  .chip.on{background:var(--red);border-color:var(--red);color:#fff}
+  .chip.sm{font-size:12px}
+
+  .segment{display:flex;background:#E4E8EA;border-radius:12px;padding:4px;margin-bottom:12px}
+  .segment div{flex:1;text-align:center;padding:8px 0;font-size:13px;font-weight:700;color:#6B7A85;border-radius:9px}
+  .segment div.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+  .alert{border:1px solid var(--red);background:#FDECEE;border-radius:14px;padding:12px 13px;display:flex;gap:10px;margin-bottom:12px}
+  .alert .tri{color:var(--red);font-size:16px;line-height:1.2}
+  .alert p{font-size:12.5px;line-height:1.5;color:var(--navy)}
+  .alert.amber{border-color:#E0A800;background:#FFF9E3}
+  .alert.amber .tri{color:#C79100}
+
+  .kv{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .kv .i{width:22px;text-align:center;font-size:13px;font-weight:800}
+  .kv .k{color:var(--grey);font-size:13px;flex:1}
+  .kv .v{font-size:13.5px;font-weight:700;padding:5px 9px;border-radius:7px;background:#F1F4F5;max-width:170px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .v.g{background:var(--green-soft)} .v.r{background:var(--pink)} .v.y{background:var(--yellow-soft)}
+  .i.g{color:var(--green)} .i.r{color:var(--red)} .i.b{color:var(--blue)} .i.y{color:#C79100}
+
+  .btn{height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;font-weight:700;margin-top:4px}
+  .btn.call{border:1.5px solid var(--navy);color:var(--navy);background:#fff}
+  .btn.callp{background:var(--green);color:#fff;border:none}
+  .btn.rehab{border:1.5px solid var(--green);color:var(--green);background:#fff}
+  .btn.repo{border:1.5px solid var(--blue);color:var(--blue);background:#fff}
+  .btn.sms{border:1.5px solid var(--grey);color:#5B6B76;background:#fff}
+  .btnrow{display:flex;gap:9px;margin-top:9px}
+  .btnrow .btn{flex:1;margin-top:0;font-size:13.5px}
+
+  .bar{height:9px;border-radius:6px;background:#E4E8EA;overflow:hidden;margin:7px 0 5px;position:relative}
+  .bar i{display:block;height:100%;border-radius:6px;background:var(--green)}
+  .bar .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--navy);left:75%}
+  .barlbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--grey)}
+
+  .row{background:#fff;border-radius:14px;padding:12px 13px;margin-bottom:10px;box-shadow:0 1px 3px rgba(20,60,78,.09)}
+  .row .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .row .nm{font-size:14.5px;font-weight:700;line-height:1.3}
+  .row .cn{font-size:11.5px;color:var(--grey);margin-top:2px}
+  .pill{font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:20px;white-space:nowrap}
+  .pill.lock{background:var(--pink);color:var(--red)}
+  .pill.on{background:var(--green-soft);color:#1D8237}
+  .pill.due{background:var(--yellow-soft);color:#8A6A00}
+  .pill.done{background:#E7EBED;color:#5B6B76}
+  .pillstack{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+  .pill.par10{background:#EEF1F3;color:#5B6B76}
+  .pill.par30{background:var(--yellow-soft);color:#8A6A00}
+  .pill.par90{background:var(--pink);color:var(--red)}
+  .donetxt{color:var(--grey);font-weight:600}
+  .ask{background:var(--yellow-soft);border:1px solid #EFDC94;border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .ask .l{font-size:11.5px;color:#8A6A00;font-weight:700;line-height:1.3}
+  .ask .n{font-size:18px;font-weight:800;color:#6E5500}
+  .foot2{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--grey)}
+  .foot2 b{color:#5B6B76;font-weight:700}
+  .chev{color:#B9C4CA;font-size:22px;line-height:1;margin-left:6px;align-self:center}
+  .repohint{margin-top:8px;font-size:11.5px;color:#5B6B76;background:#EEF1F3;border-radius:9px;padding:7px 10px;line-height:1.4;display:flex;gap:7px;align-items:center}
+  .repohint .ic{color:var(--blue);font-size:12px}
+  .gap{text-align:center;color:#B9C4CA;font-size:15px;letter-spacing:4px;margin:0 0 10px}
+  .row .meta{display:flex;justify-content:space-between;margin-top:9px;font-size:12px;color:var(--grey)}
+  .row .meta b{color:var(--navy);font-weight:700}
+  .rank{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .rankwrap{display:flex;gap:9px;align-items:flex-start}
+
+  .earn{background:#143C4E;border-radius:16px;padding:14px;margin-bottom:12px;color:#fff}
+  .earn h5{font-size:12px;font-weight:700;opacity:.75;letter-spacing:.4px;text-transform:uppercase;margin-bottom:11px}
+  .earn .two{display:flex;gap:10px}
+  .earn .b1{flex:1;background:rgba(255,255,255,.09);border-radius:11px;padding:10px}
+  .earn .b1 .n{font-size:16px;font-weight:800}
+  .earn .b1 .l{font-size:10.5px;opacity:.72;margin-top:3px;line-height:1.35}
+  .earn .b1.hi{background:var(--yellow);color:#3A3000}
+  .earn .b1.hi .l{opacity:.8}
+  .earn .foot{font-size:11px;opacity:.78;margin-top:10px;line-height:1.5}
+  .earn .bar{background:rgba(255,255,255,.18);margin-top:12px}
+  .earn .bar i{background:var(--yellow)}
+  .earn .bar .mark{background:#fff}
+  .earn .barlbl{color:rgba(255,255,255,.75)}
+
+  .payoff{background:var(--green-soft);border:1px solid #B6E4C2;border-radius:14px;padding:13px;margin-bottom:12px}
+  .payoff .l{font-size:12px;color:#1D6B33;line-height:1.45}
+  .payoff .n{font-size:24px;font-weight:800;color:#166B2E;margin:5px 0 2px}
+  .payoff .s{font-size:11.5px;color:#3E7A50}
+
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tool{background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(20,60,78,.09);height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:8px;text-align:center;position:relative}
+  .tool .ci{width:56px;height:56px;border-radius:50%;background:var(--red-soft);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--red)}
+  .tool .tl{font-size:14.5px;font-weight:700;line-height:1.25}
+  .tool.new{outline:2px dashed var(--yellow);outline-offset:-2px}
+  .tool.new::after{content:"NEW";position:absolute;top:8px;left:8px;background:var(--yellow);color:#3A3000;font-size:9px;font-weight:800;padding:2px 6px;border-radius:20px}
+  .badge{position:absolute;top:10px;right:10px;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:20px;height:20px;border-radius:20px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+  .stack{font-size:11.5px;color:var(--grey);margin:2px 0 10px;font-weight:700;letter-spacing:.3px}
+
+  /* ---- Payment Instructions (screen 6) ---- */
+  .pi-switch{width:360px;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:14px;box-shadow:0 1px 3px rgba(20,60,78,.09)}
+  .pi-switch-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--grey)}
+  .pi-flags{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  .pi-flags button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 11px;font-size:12px;font-weight:700;color:var(--navy);cursor:pointer;font-family:inherit}
+  .pi-flags button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .pi-ctx{font-size:13px;color:#5B6B76;margin:4px 2px 2px}
+  .pi-hint{font-size:12px;color:var(--grey);margin:0 2px 12px}
+  .pi-op{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:12px 13px;margin-bottom:10px;box-shadow:0 1px 3px rgba(20,60,78,.09);cursor:pointer;transition:transform .06s}
+  .pi-op:active{transform:scale(.985)}
+  .pi-op .lg{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;flex:0 0 auto}
+  .pi-op .nm{font-size:14.5px;font-weight:700}
+  .pi-op .sub{font-size:11.5px;color:var(--grey);font-weight:600;margin-top:2px}
+  .pi-op .go{color:#B9C4CA;font-size:22px}
+  .pi-modal{position:absolute;inset:0;background:rgba(20,60,78,.6);display:none;align-items:center;justify-content:center;padding:14px;z-index:6}
+  .pi-modal.show{display:flex}
+  .pi-sheet{background:#fff;border-radius:18px;width:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+  .pi-sheet .hd{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .pi-sheet .hd .lg{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;flex:0 0 auto}
+  .pi-sheet .hd .nm{font-size:15px;font-weight:800;flex:1}
+  .pi-sheet .hd .cl{font-size:16px;color:var(--grey);cursor:pointer;padding:2px 6px}
+  .pi-save{font-size:12px;font-weight:800;color:#fff;background:var(--navy);border-radius:8px;padding:6px 10px;text-decoration:none;display:none;align-items:center;gap:5px;cursor:pointer}
+  .pi-posterwrap{padding:14px;overflow-y:auto;flex:1 1 auto;min-height:0}
+  .pi-poster{width:100%;border-radius:10px;display:block}
+  .pi-ph{border:2px dashed #C7D0D5;border-radius:12px;background:#F4F6F7;padding:30px 16px;text-align:center;color:#5B6B76}
+  .pi-ph .ic{font-size:30px}
+  .pi-ph .t1{font-size:14px;font-weight:800;color:var(--navy);margin-top:8px}
+  .pi-ph .t2{font-size:11.5px;margin-top:6px;line-height:1.5}
+  .pi-ph .op{font-weight:700}
+  .btn.pi-entry{border:1.5px solid var(--navy);color:var(--navy);background:#fff;margin-bottom:12px;cursor:pointer}
+
+  /* ---- product-type filter (My Customers) ---- */
+  .pchips{display:flex;gap:7px;margin-bottom:9px;flex-wrap:wrap}
+  .pchip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--navy);cursor:pointer;white-space:nowrap}
+  .pchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .sortnote{font-size:11px;color:var(--grey);font-weight:600;margin:0 2px 10px}
+  .row .cn .sd{color:#8C9AA3}
+  #mc-status .chip{position:relative;overflow:visible}
+  .cbadge{position:absolute;top:-8px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:12px;background:#fff;color:var(--navy);border:1.5px solid var(--navy);font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
+  .chip.on .cbadge{background:#fff;color:var(--red);border-color:#fff}
+  .nextpay{background:var(--green-soft);border:1px solid #B6E4C2;border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .nextpay .l{font-size:11.5px;color:#1D6B33;font-weight:700}
+  .nextpay .n{font-size:15px;font-weight:800;color:#166B2E}
+
+  /* ---- multi-option amount-to-pay (Overdue cards) ---- */
+  .opts{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+  .opt{border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:#FBFCFC}
+  .opt.enable{background:var(--yellow-soft);border-color:#EFDC94}
+  .opt.light{background:#F4FAFF;border-color:#CFE4F7}
+  .opt .r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .opt .lbl{font-size:11.5px;font-weight:700;color:#4A5A64;line-height:1.25}
+  .opt.enable .lbl{color:#8A6A00}
+  .opt .amt{font-size:16px;font-weight:800;color:var(--navy);white-space:nowrap}
+  .opt .r2{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+  .opt .oearn{font-size:11.5px;color:var(--green);font-weight:700}
+  .opt .oearn.zero{color:var(--grey)}
+  .opt .payoff-tag{font-size:10px;font-weight:800;color:#166B2E;background:var(--green-soft);padding:2px 7px;border-radius:20px}
+  .opt .cap-tag{font-size:10px;font-weight:800;color:var(--red);background:var(--pink);padding:2px 7px;border-radius:20px}
+
+  /* ---- commission-complete + no-assurance blocks (Customer Details) ---- */
+  .earn.done{background:#1D6B33}
+  .earn.done .bar i{background:#fff}
+  .commwarn{background:#3E1E1E;border-radius:16px;padding:14px;margin-bottom:12px;color:#fff}
+  .commwarn h5{font-size:12px;font-weight:700;opacity:.75;letter-spacing:.4px;text-transform:uppercase;margin-bottom:10px}
+  .commwarn .zero{font-size:22px;font-weight:800;color:#FF9B9B}
+  .commwarn .zl{font-size:11px;opacity:.75;margin-bottom:10px}
+  .commwarn .msg{display:flex;gap:9px;background:rgba(255,255,255,.08);border-radius:11px;padding:10px 11px;font-size:12px;line-height:1.45}
+  .commwarn .msg .tri{color:#FFB84D;font-size:15px;line-height:1.1}
+  .commwarn .link{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:11px;background:#fff;color:#3E1E1E;border-radius:10px;height:40px;font-size:13px;font-weight:800;text-decoration:none}
+
+  /* ---- upcoming slider ---- */
+  .slider-card{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,60,78,.09)}
+  .slider-card .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+  .slider-card .lab{font-size:12px;font-weight:700;color:var(--navy)}
+  .slider-card .val{font-size:13px;font-weight:800;color:var(--red)}
+  .slider-card input[type=range]{width:100%;accent-color:var(--red);margin:2px 0 4px}
+  .slider-card .ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--grey);font-weight:700}
+  .slider-card .cnt{font-size:11.5px;color:#5B6B76;margin-top:8px;text-align:center;font-weight:600}
+  .slider-card .cnt b{color:var(--green)}
+
+  /* ---- PI copy-text ---- */
+  .pi-copywrap{padding:0 14px 14px}
+  .pi-copy-h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--grey);margin-bottom:6px}
+  .pi-copy-txt{background:#F4F6F7;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:12px;line-height:1.5;color:var(--navy);white-space:pre-wrap;margin-bottom:8px}
+  .pi-copy-btn{width:100%;height:42px;border:none;border-radius:10px;background:var(--navy);color:#fff;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .pi-copy-btn.ok{background:var(--green)}
+</style>
+</head>
+<body>
+  <div class="page-head">
+    <h1>Ofeefee RDC — Mes Clients &amp; Mes Paiements</h1>
+    <p>Version 1 (français, pour présentation aux agents en RDC) · les mêmes écrans que les maquettes Madagascar et Malawi, avec de <b>vraies données de contrats RDC</b>. Tous les montants en <b>dollars américains ($)</b> ; il n’y a <b>pas de paiement hebdomadaire</b>, donc chaque client affiche le montant pour être réactivé et le montant sur 30 jours (mensuel).</p>
+  </div>
+  <div class="legend">
+    <div class="ttl">Exemple chiffré — Biolite 1550, contrat de 24 mois</div>
+    <b>Prix total</b> 178 $ · <b>Acompte d’activation</b> 10 $ · <b>Mensualité (30 jours de lumière)</b> 7 $ · <b>Durée</b> 24 mois · <b>Commission de l’agent</b> 8 % du prix total = <b>14,24 $</b>.<br>
+    <b style="color:#C79100">Courbe d’acquisition de la commission →</b> <b>30 %</b> (4,27 $) le jour de la vente · <b>20 %</b> (2,85 $) répartis sur les paiements 1 à 3 = <b>0,95 $ chacun</b> · <b>50 %</b> (7,12 $) répartis sur les paiements 4 à 18 = <b>0,47 $ chacun</b> · les paiements 19 à 24 rapportent <b>0 $</b>. La commission de chaque remboursement dépend du <i>numéro</i> de paiement concerné.
+  </div>
+  <div class="grid">
+<div class="slot">
+  <h3>1 · Outils</h3>
+  <div class="cap">Version RDC. « Paiements Clients » affiche le nombre de contrats bloqués.</div>
+  <div class="phone">
+    <div class="status"><span>10:37</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="title">Outils</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="tools">
+        <div class="tool new"><div class="ci">👥</div><div class="tl">Mes Clients</div></div>
+        <div class="tool new"><div class="badge">1413</div><div class="ci">📅</div><div class="tl">Paiements Clients</div></div>
+        <div class="tool"><div class="ci">📄</div><div class="tl">Contrat &amp; Règles</div></div>
+        <div class="tool"><div class="ci">💳</div><div class="tl">Détails de Paiement</div></div>
+        <div class="tool"><div class="ci">📈</div><div class="tl">Gestion des Ventes</div></div>
+        <div class="tool"><div class="ci">👛</div><div class="tl">Autorisation Portefeuille</div></div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Accueil</div><div class="t on"><div class="b">🔧</div>Outils</div><div class="t"><div class="b">👤</div>Détails</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Contexte RDC.</b> Les mêmes outils Ofeefee, avec le vrai portefeuille RDC. Les montants sont en dollars américains ($) et il n’y a pas de paiement hebdomadaire — uniquement un cycle mensuel (30 jours), qui donne 30 jours de lumière.</div>
+</div>
+<div class="slot">
+  <h3>2 · Mes Clients</h3>
+  <div class="cap">Portefeuille RDC réel : 5 157 contrats. Les nombres figurent sur les onglets de statut.</div>
+  <div class="phone">
+    <div class="status"><span>10:41</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">Mes Clients</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="search"><span class="mag">🔍</span><span>Rechercher un nom ou un numéro de contrat…</span></div>
+      <div class="pchips" id="mc-pchips">
+        <div class="chip on sm" data-p="all">Tous</div>
+        <div class="chip sm" data-p="small">Petit SHS</div>
+        <div class="chip sm" data-p="large">Grand SHS</div>
+      </div>
+      <div class="chips" id="mc-status">
+        <div class="chip on sm" data-s="all">Tous<span class="cbadge">5 157</span></div>
+        <div class="chip sm" data-s="enabled">Activés<span class="cbadge">3 407</span></div>
+        <div class="chip sm" data-s="locked">Bloqués<span class="cbadge">1 413</span></div>
+      </div>
+      <div class="sortnote" id="mc-sortnote">Triés par date de signature — les plus récents en premier</div>
+      <div id="mc-list">
+      <div class="row" data-status="enabled" data-product="small">
+        <div class="top">
+          <div><div class="nm">Fidèle fuanga nsumbu</div><div class="cn">A59766279 · Biolite 1550</div></div>
+          <div class="pill on">ACTIVÉ</div>
+        </div>
+        <div class="bar"><i style="width:34%"></i></div>
+        <div class="meta"><span>34 % payé</span><span>Restant dû <b>102 $</b></span></div>
+      </div>
+      <div class="row" data-status="enabled" data-product="small">
+        <div class="top">
+          <div><div class="nm">Pepe Pembele zamunzila</div><div class="cn">A02416557 · Biolite 1550</div></div>
+          <div class="pill on">ACTIVÉ</div>
+        </div>
+        <div class="bar"><i style="width:10%"></i></div>
+        <div class="meta"><span>10 % payé</span><span>Restant dû <b>161 $</b></span></div>
+      </div>
+      <div class="row" data-status="enabled" data-product="small">
+        <div class="top">
+          <div><div class="nm">Mabonzo Flory</div><div class="cn">A90588535 · Biolite 1550</div></div>
+          <div class="pill on">ACTIVÉ</div>
+        </div>
+        <div class="bar"><i style="width:30%"></i></div>
+        <div class="meta"><span>30 % payé</span><span>Restant dû <b>108 $</b></span></div>
+      </div>
+      <div class="row" data-status="locked" data-product="small">
+        <div class="top">
+          <div><div class="nm">Nanciy Kabwata</div><div class="cn">A79108083 · Biolite 1550</div></div>
+          <div class="pill lock">BLOQUÉ</div>
+        </div>
+        <div class="bar"><i style="width:6%"></i></div>
+        <div class="meta"><span>6 % payé</span><span>Restant dû <b>168 $</b></span></div>
+      </div>
+      <div class="row" data-status="locked" data-product="small">
+        <div class="top">
+          <div><div class="nm">Annie Mvibudulu maneka</div><div class="cn">A44035510 · Biolite 1550</div></div>
+          <div class="pill lock">BLOQUÉ</div>
+        </div>
+        <div class="bar"><i style="width:6%"></i></div>
+        <div class="meta"><span>6 % payé</span><span>Restant dû <b>168 $</b></span></div>
+      </div>
+      <div class="row" data-status="paidoff" data-product="small">
+        <div class="top">
+          <div><div class="nm">Diesmer Ngimbi Ngimbi</div><div class="cn">A72388964 · Biolite 1550</div></div>
+          <div class="pill done">SOLDÉ</div>
+        </div>
+        <div class="bar"><i style="width:100%"></i></div>
+        <div class="meta"><span>100 % payé</span><span>Restant dû <b>0 $</b></span></div>
+      </div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Accueil</div><div class="t on"><div class="b">🔧</div>Outils</div><div class="t"><div class="b">👤</div>Détails</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Totaux réels du portefeuille.</b> Les pastilles montrent le vrai portefeuille — <b>Tous 5 157 · Activés 3 407 · Bloqués 1 413</b> — à partir des contrats RDC.</div>
+  <div class="note"><b>Filtre par produit.</b> Les catégories sont <b>Petit SHS</b> et <b>Grand SHS</b> (pas de smartphones verrouillables en RDC). Tous les contrats RDC des données sont des Petit SHS (Biolite 1550), donc « Grand SHS » est vide ici mais serait rempli dans l’application réelle.</div>
+  <div class="note q"><b>Noms, numéros de contrat et montants en USD réels</b> (ex. Nanciy Kabwata · A79108083 · Biolite 1550 · 178 $ au total). Seule la mise en page est une maquette.</div>
+</div>
+<div class="slot">
+  <h3>3 · Détails Client — bloqué</h3>
+  <div class="cap">Contrat bloqué réel. Durée et montant mensuel, puis le montant pour réactiver.</div>
+  <div class="phone">
+    <div class="status"><span>10:43</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">Détails Client</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="card">
+        <div class="kv"><span class="i b">👤</span><span class="k">Nom du Client</span><span class="v g">Jeryy Kabanga</span></div>
+        <div class="kv"><span class="i g">#</span><span class="k">Contrat</span><span class="v g">A45165063</span></div>
+        <div class="kv"><span class="i b">📦</span><span class="k">Produit</span><span class="v">Biolite 1550</span></div>
+        <div class="kv"><span class="i b">⏱</span><span class="k">Durée</span><span class="v">24 mois</span></div>
+        <div class="kv"><span class="i b">$</span><span class="k">Montant du Paiement Mensuel</span><span class="v">7 $</span></div>
+        <div class="kv"><span class="i b">📅</span><span class="k">Date de Signature</span><span class="v">6 avr. 2026</span></div>
+        <div class="kv"><span class="i r">🔒</span><span class="k">Statut</span><span class="v r">BLOQUÉ · 31 jours</span></div>
+        <div class="kv"><span class="i r">$</span><span class="k">Solde Restant Dû</span><span class="v r">154 $</span></div>
+        <div class="bar"><i style="width:13%"></i></div>
+        <div class="barlbl"><span><b style="color:var(--navy)">13 %</b> payé</span><span>24 $ sur 178 $</span></div>
+        <div class="ask"><div class="l">Montant à payer pour être réactivé</div><div class="n">14 $</div></div>
+      </div>
+      <div class="payoff">
+        <div class="l">Si Jeryy paie 14 $, vous gagnez</div>
+        <div class="n">+ 1,42 $</div>
+        <div class="s">commission sur ces remboursements, selon la courbe d’acquisition</div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Accueil</div><div class="t on"><div class="b">🔧</div>Outils</div><div class="t"><div class="b">👤</div>Détails</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Bloqué → montant pour réactiver + commission.</b> Jeryy a payé l’acompte et 2 mensualités, puis s’est bloqué. Les arriérés sont ici de 2 paiements (14 $). Comme ils correspondent aux paiements 3 et 4 de la courbe, l’agent gagne 0,95 $ + 0,47 $ = <b>1,42 $</b>.</div>
+  <div class="note"><b>Pas de ligne hebdomadaire.</b> En RDC, le paiement se fait sur un cycle de 30 jours uniquement ; le détail affiche donc le <b>Montant du Paiement Mensuel</b> et supprime la ligne hebdomadaire.</div>
+</div>
+<div class="slot">
+  <h3>4 · Détails Client — activé</h3>
+  <div class="cap">Contrat activé réel. Affiche la prochaine échéance, sans commission par paiement.</div>
+  <div class="phone">
+    <div class="status"><span>10:45</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">Détails Client</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="card">
+        <div class="kv"><span class="i b">👤</span><span class="k">Nom du Client</span><span class="v g">Fidèle fuanga nsumbu</span></div>
+        <div class="kv"><span class="i g">#</span><span class="k">Contrat</span><span class="v g">A59766279</span></div>
+        <div class="kv"><span class="i b">📦</span><span class="k">Produit</span><span class="v">Biolite 1550</span></div>
+        <div class="kv"><span class="i b">⏱</span><span class="k">Durée</span><span class="v">24 mois</span></div>
+        <div class="kv"><span class="i b">$</span><span class="k">Montant du Paiement Mensuel</span><span class="v">6 $</span></div>
+        <div class="kv"><span class="i b">📅</span><span class="k">Date de Signature</span><span class="v">25 déc. 2025</span></div>
+        <div class="kv"><span class="i g">✓</span><span class="k">Statut</span><span class="v g">ACTIVÉ</span></div>
+        <div class="kv"><span class="i r">$</span><span class="k">Solde Restant Dû</span><span class="v r">102 $</span></div>
+        <div class="bar"><i style="width:34%"></i></div>
+        <div class="barlbl"><span><b style="color:var(--navy)">34 %</b> payé</span><span>52 $ sur 154 $</span></div>
+        <div class="nextpay"><div class="l">Prochain paiement dû</div><div class="n">24 août 2026</div></div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Accueil</div><div class="t on"><div class="b">🔧</div>Outils</div><div class="t"><div class="b">👤</div>Détails</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Activé → prochain paiement dû.</b> Un client à jour affiche la <b>prochaine échéance</b> (la date d’expiration du crédit) au lieu d’un montant à payer, et aucune commission par paiement — celle-ci n’apparaît que pour les clients bloqués.</div>
+</div>
+<div class="slot">
+  <h3>5 · Détails Client — soldé</h3>
+  <div class="cap">Contrat soldé réel (6 mois). Commission entièrement acquise ; le client possède l’unité.</div>
+  <div class="phone">
+    <div class="status"><span>10:46</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">Détails Client</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="card">
+        <div class="kv"><span class="i b">👤</span><span class="k">Nom du Client</span><span class="v g">Kiala Berthanie</span></div>
+        <div class="kv"><span class="i g">#</span><span class="k">Contrat</span><span class="v g">A70234362</span></div>
+        <div class="kv"><span class="i b">📦</span><span class="k">Produit</span><span class="v">Biolite 1550</span></div>
+        <div class="kv"><span class="i b">⏱</span><span class="k">Durée</span><span class="v">6 mois</span></div>
+        <div class="kv"><span class="i b">$</span><span class="k">Montant du Paiement Mensuel</span><span class="v">20 $</span></div>
+        <div class="kv"><span class="i b">📅</span><span class="k">Date de Signature</span><span class="v">21 avr. 2026</span></div>
+        <div class="kv"><span class="i g">✓</span><span class="k">Statut</span><span class="v g">SOLDÉ</span></div>
+        <div class="kv"><span class="i g">$</span><span class="k">Solde Restant Dû</span><span class="v g">0</span></div>
+        <div class="bar"><i style="width:100%"></i></div>
+        <div class="barlbl"><span><b style="color:var(--navy)">100 %</b> payé</span><span>140 $ sur 140 $</span></div>
+      </div>
+      <div class="earn done">
+        <h5>Votre commission sur ce contrat</h5>
+        <div class="two">
+          <div class="b1"><div class="n">11,20 $</div><div class="l">Acquise</div></div>
+          <div class="b1"><div class="n">0,00 $</div><div class="l">Restant à acquérir</div></div>
+        </div>
+        <div class="bar"><i style="width:100%"></i></div>
+        <div class="barlbl"><span>Commission totale 11,20 $</span><span>100 % versée ✓</span></div>
+        <div class="foot">Un contrat de 6 mois arrivé à 100 %. La commission totale correspond à 8 % de la valeur du contrat de 140 $, entièrement versée.</div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Accueil</div><div class="t on"><div class="b">🔧</div>Outils</div><div class="t"><div class="b">👤</div>Détails</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Soldé.</b> Commission complète = 8 % de la valeur du contrat. La courbe d’acquisition ne régit que le <i>rythme</i> de versement ; au solde, elle est toujours entièrement acquise.</div>
+</div>
+<div class="slot">
+  <h3>6 · Paiements Clients — En retard</h3>
+  <div class="cap">Contrats bloqués réels, classés par jours de retard. Deux options : réactiver, ou +30 jours de lumière.</div>
+  <div class="phone">
+    <div class="status"><span>10:49</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">Paiements Clients</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="segment"><div class="on">En retard (1 413)</div><div>À venir (2 767)</div></div>
+      <div class="btn pi-entry" onclick="document.getElementById('screen-pi').scrollIntoView({behavior:'smooth',block:'start'});">📖 Instructions de Paiement</div>
+      <div class="payoff">
+        <div class="l">Si les clients de cette liste paient pour être réactivés</div>
+        <div class="n">+ 7,18 $</div>
+        <div class="s">dans votre portefeuille en commission (selon la courbe)</div>
+      </div>
+      <div class="alert amber"><div class="tri">🚩</div><p><b>Commencez par le haut.</b> Classés par jours de retard dans chaque tranche. Réactiver une unité bloquée l’empêche de s’enfoncer davantage dans les arriérés.</p></div>
+      <div class="chips" id="ov-buckets">
+        <div class="chip on sm" data-par="all">Tous 1 413</div>
+        <div class="chip sm" data-par="0-30">Par 0–30</div>
+        <div class="chip sm" data-par="30">Par 30+</div>
+        <div class="chip sm" data-par="90">Par 90+</div>
+      </div>
+      <div id="ov-list">
+      <div class="row" data-par="0-30" data-days="1">
+        <div class="rankwrap"><div class="rank">1</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">FLORENCE SHINE</div><div class="cn">A45982075 · 1 jour de retard</div></div>
+            <div class="pillstack"><div class="pill par10">PAR 0–30</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Montant à payer pour être réactivé</div><div class="amt">7 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,47 $</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 jours de lumière <span style="opacity:.65;font-weight:600">réactivation + mensualité</span></div><div class="amt">14 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,95 $</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="row" data-par="0-30" data-days="1">
+        <div class="rankwrap"><div class="rank">2</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Jean Mbonzi</div><div class="cn">A38706060 · 1 jour de retard</div></div>
+            <div class="pillstack"><div class="pill par10">PAR 0–30</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Montant à payer pour être réactivé</div><div class="amt">7 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,47 $</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 jours de lumière <span style="opacity:.65;font-weight:600">réactivation + mensualité</span></div><div class="amt">14 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,95 $</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="row" data-par="0-30" data-days="1">
+        <div class="rankwrap"><div class="rank">3</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Gomez Lusasi</div><div class="cn">A38924058 · 1 jour de retard</div></div>
+            <div class="pillstack"><div class="pill par10">PAR 0–30</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Montant à payer pour être réactivé</div><div class="amt">7 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,47 $</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 jours de lumière <span style="opacity:.65;font-weight:600">réactivation + mensualité</span></div><div class="amt">14 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,95 $</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="row" data-par="0-30" data-days="1">
+        <div class="rankwrap"><div class="rank">4</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Roger Makwenga</div><div class="cn">A32244818 · 1 jour de retard</div></div>
+            <div class="pillstack"><div class="pill par10">PAR 0–30</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Montant à payer pour être réactivé</div><div class="amt">7 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,47 $</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 jours de lumière <span style="opacity:.65;font-weight:600">réactivation + mensualité</span></div><div class="amt">14 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,95 $</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="gap" id="ov-gap">· · · 1 405 autres contrats bloqués · · ·</div>
+      <div class="row" data-par="30" data-days="31">
+        <div class="rankwrap"><div class="rank">5</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Jeryy Kabanga</div><div class="cn">A45165063 · 31 jours de retard</div></div>
+            <div class="pillstack"><div class="pill par30">PAR 30+</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Montant à payer pour être réactivé</div><div class="amt">14 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 1,42 $</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 jours de lumière <span style="opacity:.65;font-weight:600">réactivation + mensualité</span></div><div class="amt">21 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 1,90 $</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="row" data-par="30" data-days="31">
+        <div class="rankwrap"><div class="rank">6</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Angel NSASI THONONO</div><div class="cn">A53119563 · 31 jours de retard</div></div>
+            <div class="pillstack"><div class="pill par30">PAR 30+</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Montant à payer pour être réactivé</div><div class="amt">14 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 1,42 $</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 jours de lumière <span style="opacity:.65;font-weight:600">réactivation + mensualité</span></div><div class="amt">21 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 1,90 $</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="row" data-par="30" data-days="31">
+        <div class="rankwrap"><div class="rank">7</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Caroline Mpemba</div><div class="cn">A70905258 · 31 jours de retard</div></div>
+            <div class="pillstack"><div class="pill par30">PAR 30+</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Montant à payer pour être réactivé</div><div class="amt">12 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 1,23 $</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 jours de lumière <span style="opacity:.65;font-weight:600">réactivation + mensualité</span></div><div class="amt">18 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 1,64 $</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="row" data-par="90" data-days="90">
+        <div class="rankwrap"><div class="rank">8</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Tantine Musanda</div><div class="cn">A36960179 · 90 jours de retard</div></div>
+            <div class="pillstack"><div class="pill par90">PAR 90+</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Montant à payer pour être réactivé</div><div class="amt">18 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 1,23 $</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 jours de lumière <span style="opacity:.65;font-weight:600">réactivation + mensualité</span></div><div class="amt">24 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 1,64 $</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Accueil</div><div class="t on"><div class="b">🔧</div>Outils</div><div class="t"><div class="b">👤</div>Détails</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Deux options par client (pas d’hebdomadaire).</b> <b>Montant à payer pour être réactivé</b> (les arriérés) et <b>+ 30 jours de lumière</b> (arriérés + une mensualité), chacune avec la commission que l’agent gagne sur ces remboursements.</div>
+  <div class="note"><b>Tranches issues des données réelles.</b> Les 1 413 contrats bloqués se répartissent en <b>Par 0–30 : 639 · Par 30+ : 483 · Par 90+ : 284</b>. La tranche Par 0–30 est classée du moins de jours de retard au plus.</div>
+  <div class="note"><b>Les commissions semblent faibles — c’est réel.</b> Un Biolite 1550 en RDC coûte ~178 $, donc 8 % au total ≈ 14,24 $ répartis sur tout le contrat. Un seul remboursement mensuel rapporte environ 0,47 $ à 0,95 $ selon sa position sur la courbe.</div>
+  <div class="note q"><b>POUR LE DÉV — la courbe d’acquisition (à valider).</b> Commission totale = <b>8 % du prix d’achat</b>. Pour un contrat de 24 mois, elle se libère ainsi : <b>30 %</b> le jour de la vente, <b>20 %</b> répartis sur les paiements 1 à 3, <b>50 %</b> répartis sur les paiements 4 à 18, puis <b>0 $</b> pour les paiements 19 à 24. La commission de chaque remboursement dépend donc du numéro de paiement.</div>
+  <div class="note q"><b>Exemple chiffré — contrat de 178 $.</b> 8 % = 14,24 $ au total. Jour de vente (30 %) = 4,27 $. Paiements 1–3 (20 % ÷ 3) = 0,95 $ chacun. Paiements 4–18 (50 % ÷ 15) = 0,47 $ chacun. Paiements 19–24 = 0 $. Exemple : un client ayant payé l’acompte + 2 mois, qui en paie 1 de plus, est au paiement 3 → gagne 0,95 $.</div>
+</div>
+<div class="slot">
+  <h3>7 · Paiements Clients — À venir</h3>
+  <div class="cap">Contrats activés réels, échéance la plus proche en premier. Une option sur 30 jours (pas d’hebdomadaire).</div>
+  <div class="phone">
+    <div class="status"><span>10:49</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">Paiements Clients</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="segment"><div>En retard (1 413)</div><div class="on">À venir (2 767)</div></div>
+      <div class="btn pi-entry" onclick="document.getElementById('screen-pi').scrollIntoView({behavior:'smooth',block:'start'});">📖 Instructions de Paiement</div>
+      <div class="alert amber"><div class="tri">🚩</div><p>Appelez ces clients <b>avant</b> l’échéance. Un client qui ne se bloque jamais ne vous fait jamais perdre un palier de portefeuille.</p></div>
+      <div class="slider-card">
+        <div class="top"><span class="lab">Afficher les paiements dus sous</span><span class="val" id="up-val">30 jours</span></div>
+        <input type="range" min="1" max="30" value="30" id="up-slider">
+        <div class="ends"><span>1 jour</span><span>30 jours</span></div>
+        <div class="cnt" id="up-cnt"><b>2 767</b> clients dus sous 30 jours</div>
+      </div>
+      <div id="up-list">
+      <div class="up-item" data-days="0">
+        <div class="stack">DÛ AUJOURD’HUI · 6 AOÛT 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">Blaise Zola</div><div class="cn">A01030240 · Biolite 1550</div></div>
+            <div class="pill due">AUJOURD’HUI</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 jours de lumière <span style="opacity:.65;font-weight:600">mensuel</span></div><div class="amt">6 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,41 $</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Rappeler</div><div class="btn call">📞 Appeler</div></div>
+        </div>
+      </div>
+      <div class="up-item" data-days="1">
+        <div class="stack">DÛ DANS 1 JOUR · 7 AOÛT 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">Lucien Mbala yavu</div><div class="cn">A01553516 · Biolite 1550</div></div>
+            <div class="pill due">1 JOUR</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 jours de lumière <span style="opacity:.65;font-weight:600">mensuel</span></div><div class="amt">6 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,41 $</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Rappeler</div><div class="btn call">📞 Appeler</div></div>
+        </div>
+      </div>
+      <div class="up-item" data-days="3">
+        <div class="stack">DÛ DANS 3 JOURS · 9 AOÛT 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">Kwenge Mazesa</div><div class="cn">A01674234 · Biolite 1550</div></div>
+            <div class="pill due">3 JOURS</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 jours de lumière <span style="opacity:.65;font-weight:600">mensuel</span></div><div class="amt">5 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,35 $</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Rappeler</div><div class="btn call">📞 Appeler</div></div>
+        </div>
+      </div>
+      <div class="up-item" data-days="7">
+        <div class="stack">DÛ DANS 7 JOURS · 13 AOÛT 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">MICLINE PUKA zongo</div><div class="cn">A01700736 · Biolite 1550</div></div>
+            <div class="pill due">7 JOURS</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 jours de lumière <span style="opacity:.65;font-weight:600">mensuel</span></div><div class="amt">6 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,41 $</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Rappeler</div><div class="btn call">📞 Appeler</div></div>
+        </div>
+      </div>
+      <div class="up-item" data-days="12">
+        <div class="stack">DÛ DANS 12 JOURS · 18 AOÛT 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">Alphonse Tsimba Siala</div><div class="cn">A01259192 · Biolite 1550</div></div>
+            <div class="pill due">12 JOURS</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 jours de lumière <span style="opacity:.65;font-weight:600">mensuel</span></div><div class="amt">7 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,47 $</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Rappeler</div><div class="btn call">📞 Appeler</div></div>
+        </div>
+      </div>
+      <div class="up-item" data-days="20">
+        <div class="stack">DÛ DANS 20 JOURS · 26 AOÛT 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">Honoré Mupier Mukub</div><div class="cn">A02917350 · Biolite 1550</div></div>
+            <div class="pill due">20 JOURS</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 jours de lumière <span style="opacity:.65;font-weight:600">mensuel</span></div><div class="amt">6 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,41 $</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Rappeler</div><div class="btn call">📞 Appeler</div></div>
+        </div>
+      </div>
+      <div class="up-item" data-days="28">
+        <div class="stack">DÛ DANS 28 JOURS · 3 SEPT. 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">JOHN MAYITIDI</div><div class="cn">A02879659 · Biolite 1550</div></div>
+            <div class="pill due">28 JOURS</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 jours de lumière <span style="opacity:.65;font-weight:600">mensuel</span></div><div class="amt">6 $</div></div>
+              <div class="r2"><span class="oearn">Vous gagnez 0,41 $</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Rappeler</div><div class="btn call">📞 Appeler</div></div>
+        </div>
+      </div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Accueil</div><div class="t on"><div class="b">🔧</div>Outils</div><div class="t"><div class="b">👤</div>Détails</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Une seule option (pas d’hebdomadaire).</b> Chaque client à venir affiche uniquement le montant mensuel des <b>30 jours de lumière</b> et la commission que l’agent en tire (selon la position de ce paiement sur la courbe).</div>
+  <div class="note"><b>Curseur mensuel (1 à 30 jours).</b> Comptes réels : 187 dus sous 1 jour, 786 sous 7 jours, 2 767 sous 30 jours. Seul un échantillon de 7 clients est montré ici.</div>
+  <div class="note"><b>La case de commission totale ne figure que sur « En retard »</b>, pas ici.</div>
+</div>
+<div class="slot" id="screen-pi">
+  <h3>8 · Instructions de Paiement</h3>
+  <div class="cap">Opérateurs RDC. Toucher un opérateur affiche une maquette d’affiche et un texte à copier par SMS.</div>
+  <div class="phone">
+    <div class="status"><span>10:52</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">Instructions de Paiement</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="pi-ctx">Opérateurs pour la 🇨🇩 <b>RD Congo</b></div>
+      <div class="pi-hint">Touchez un opérateur pour montrer au client comment payer.</div>
+      <div id="pi-list">
+        <div class="pi-op" onclick="piOpen('mpesa')"><span class="lg" style="background:#E60000">MP</span><div style="flex:1"><div class="nm">M-Pesa</div><div class="sub">Mobile money · touchez pour les instructions</div></div><span class="go">›</span></div>
+        <div class="pi-op" onclick="piOpen('orange')"><span class="lg" style="background:#FF6600">OM</span><div style="flex:1"><div class="nm">Orange Money</div><div class="sub">Mobile money · touchez pour les instructions</div></div><span class="go">›</span></div>
+        <div class="pi-op" onclick="piOpen('airtel')"><span class="lg" style="background:#ED1C24">AM</span><div style="flex:1"><div class="nm">Airtel Money</div><div class="sub">Mobile money · touchez pour les instructions</div></div><span class="go">›</span></div>
+      </div>
+      <div class="pi-modal" id="pi-modal">
+        <div class="pi-sheet">
+          <div class="hd"><span class="lg" id="pi-modal-lg"></span><span class="nm" id="pi-modal-nm"></span><span class="cl" onclick="piClose()">✕</span></div>
+          <div class="pi-posterwrap"><div class="pi-ph"><div class="ic">🖼️</div><div class="t1" id="pi-poster-t">Affiche de l’opérateur</div><div class="t2">Placez ici le vrai visuel <span class="op" id="pi-poster-op">opérateur</span>.</div></div></div>
+          <div class="pi-copywrap">
+            <div class="pi-copy-h">Texte d’instructions — à envoyer au client par SMS</div>
+            <div class="pi-copy-txt" id="pi-copy-txt"></div>
+            <button class="pi-copy-btn" id="pi-copy-btn" onclick="piCopy()">⧉ Copier le texte d’instructions</button>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Accueil</div><div class="t on"><div class="b">🔧</div>Outils</div><div class="t"><div class="b">👤</div>Détails</div></div>
+    </div></div>
+  </div>
+  <div class="note q"><b>Opérateurs RDC.</b> M-Pesa (Vodacom), Orange Money et Airtel Money sont les principaux services de mobile money. Les affiches sont des espaces réservés et les étapes USSD utilisent des codes fictifs — à remplacer par les vrais visuels et codes avant la mise en production.</div>
+</div>
+  </div>
+<script>
+(function(){
+  var pchips=[].slice.call(document.querySelectorAll('#mc-pchips .chip'));
+  var schips=[].slice.call(document.querySelectorAll('#mc-status .chip'));
+  var mrows=[].slice.call(document.querySelectorAll('#mc-list .row'));
+  var pf='all',sf='all';
+  function applyMC(){mrows.forEach(function(r){var okp=pf==='all'||r.getAttribute('data-product')===pf;var oks=sf==='all'||r.getAttribute('data-status')===sf;r.style.display=(okp&&oks)?'':'none';});}
+  pchips.forEach(function(cc){cc.onclick=function(){pchips.forEach(function(x){x.classList.remove('on')});cc.classList.add('on');pf=cc.getAttribute('data-p');applyMC();};});
+  schips.forEach(function(cc){cc.onclick=function(){schips.forEach(function(x){x.classList.remove('on')});cc.classList.add('on');sf=cc.getAttribute('data-s');applyMC();};});
+
+  var ovb=[].slice.call(document.querySelectorAll('#ov-buckets .chip'));
+  var ovlist=document.getElementById('ov-list');
+  var ovrows=[].slice.call(document.querySelectorAll('#ov-list .row'));
+  var ovgap=document.getElementById('ov-gap');
+  var ovOrig=ovlist?[].slice.call(ovlist.children):[];
+  if(ovb.length){ovb.forEach(function(cc){cc.onclick=function(){
+    ovb.forEach(function(x){x.classList.remove('on')});cc.classList.add('on');
+    var v=cc.getAttribute('data-par');
+    if(v==='all'){ovOrig.forEach(function(el){ovlist.appendChild(el);if(el.classList.contains('row'))el.style.display='';});if(ovgap)ovgap.style.display='';}
+    else{if(ovgap)ovgap.style.display='none';var vis=ovrows.filter(function(r){return r.getAttribute('data-par')===v;});if(v==='0-30')vis.sort(function(a,b){return(+a.getAttribute('data-days'))-(+b.getAttribute('data-days'));});ovrows.forEach(function(r){r.style.display='none';});vis.forEach(function(r){r.style.display='';ovlist.appendChild(r);});}
+  };});}
+
+  function fr(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+  var sl=document.getElementById('up-slider');
+  var counts={1:187,7:786,14:1489,30:2767};
+  function countFor(n){var keys=[1,7,14,30];for(var i=0;i<keys.length;i++){if(n<=keys[i])return counts[keys[i]];}return 2767;}
+  if(sl){var val=document.getElementById('up-val'),cnt=document.getElementById('up-cnt');
+    var items=[].slice.call(document.querySelectorAll('#up-list .up-item'));
+    sl.oninput=function(){var n=+sl.value;val.textContent=n+(n===1?' jour':' jours');
+      items.forEach(function(it){var dd=+it.getAttribute('data-days');it.style.display=(dd<=n)?'':'none';});
+      cnt.innerHTML='<b>'+fr(countFor(n))+'</b> clients dus sous '+n+(n===1?' jour':' jours');};}
+
+  var TEXTS={
+    mpesa:['M-Pesa','MP','#E60000','Payez votre unité Ofeefee avec M-Pesa :\n1. Composez *1122#.\n2. Choisissez Payer Facture / Marchand.\n3. Saisissez le code marchand Ofeefee : [CODE M-PESA].\n4. Saisissez votre numéro de contrat Ofeefee.\n5. Saisissez le montant à payer (en USD).\n6. Confirmez avec votre code PIN M-Pesa.\nConservez le SMS de confirmation comme reçu.'],
+    orange:['Orange Money','OM','#FF6600','Payez votre unité Ofeefee avec Orange Money :\n1. Composez #144#.\n2. Choisissez Payer Marchand / Facture.\n3. Saisissez le code marchand Ofeefee : [CODE ORANGE].\n4. Saisissez votre numéro de contrat Ofeefee.\n5. Saisissez le montant à payer (en USD).\n6. Confirmez avec votre code PIN Orange Money.\nConservez le SMS de confirmation comme reçu.'],
+    airtel:['Airtel Money','AM','#ED1C24','Payez votre unité Ofeefee avec Airtel Money :\n1. Composez *501#.\n2. Choisissez Payer Facture / Marchand.\n3. Saisissez le code marchand Ofeefee : [CODE AIRTEL].\n4. Saisissez votre numéro de contrat Ofeefee.\n5. Saisissez le montant à payer (en USD).\n6. Confirmez avec votre code PIN Airtel Money.\nConservez le SMS de confirmation comme reçu.']
+  };
+  window.piOpen=function(k){var t=TEXTS[k];if(!t)return;
+    document.getElementById('pi-modal-nm').textContent=t[0];
+    var lg=document.getElementById('pi-modal-lg');lg.textContent=t[1];lg.style.background=t[2];
+    document.getElementById('pi-poster-t').textContent='Affiche '+t[0];
+    document.getElementById('pi-poster-op').textContent=t[0];
+    document.getElementById('pi-copy-txt').textContent=t[3];
+    document.getElementById('pi-modal').classList.add('show');};
+  window.piClose=function(){document.getElementById('pi-modal').classList.remove('show');};
+  window.piCopy=function(){var txt=document.getElementById('pi-copy-txt').textContent;var b=document.getElementById('pi-copy-btn');try{navigator.clipboard.writeText(txt);}catch(e){}var o=b.textContent;b.textContent='✓ Copié';setTimeout(function(){b.textContent=o;},1400);};
+  var pm=document.getElementById('pi-modal');if(pm)pm.addEventListener('click',function(e){if(e.target===this)window.piClose();});
+})();
+</script>
+</body>
+</html>
