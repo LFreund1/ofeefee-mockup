@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Malawi Ofeefee — My Customers &amp; My Payments</title>
+<style>
+  :root{
+    --red:#E8232B; --red-soft:#FBD6D8; --pink:#FDE4E6;
+    --navy:#143C4E; --grey:#8C9AA3; --line:#E6EAEC;
+    --green:#2BA84A; --green-soft:#DFF3E3;
+    --yellow:#FFD400; --yellow-soft:#FFF4C2;
+    --dark:#3E3E3E; --bg:#F4F6F7; --card:#FFFFFF;
+    --blue:#1B6FD6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Roboto,-apple-system,"Segoe UI",Arial,sans-serif;background:#EDEFF1;color:var(--navy);padding:40px 24px 80px}
+  .page-head{max-width:1500px;margin:0 auto 30px}
+  .page-head h1{font-size:30px;letter-spacing:-.5px}
+  .page-head p{color:#5B6B76;font-size:15px;margin-top:8px;max-width:860px;line-height:1.55}
+  .legend{max-width:1500px;margin:0 auto 20px;background:#fff;border-radius:14px;padding:18px 22px;font-size:13px;color:#5B6B76;line-height:1.7}
+  .legend b{color:var(--navy)}
+  .legend .ttl{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:8px}
+  .maths{max-width:1500px;margin:0 auto 40px;background:#143C4E;color:#fff;border-radius:14px;padding:18px 22px;font-size:13px;line-height:1.75}
+  .maths .ttl{font-size:14px;font-weight:700;margin-bottom:8px}
+  .maths code{background:rgba(255,255,255,.12);padding:2px 7px;border-radius:5px;font-size:12.5px}
+  .maths .hi{color:var(--yellow);font-weight:700}
+  .grid{max-width:1500px;margin:0 auto;display:flex;flex-wrap:wrap;gap:40px;justify-content:flex-start}
+  .slot{width:360px}
+  .slot h3{font-size:15px;margin-bottom:4px}
+  .slot .cap{font-size:12.5px;color:#6B7A85;line-height:1.5;margin-bottom:14px;min-height:34px}
+  .note{margin-top:14px;background:#fff;border-left:3px solid var(--yellow);border-radius:0 10px 10px 0;padding:11px 13px;font-size:12px;color:#5B6B76;line-height:1.55}
+  .note b{color:var(--navy)}
+  .note.q{border-left-color:var(--red)}
+
+  /* ---------- phone ---------- */
+  .phone{width:360px;height:720px;background:var(--bg);border-radius:26px;box-shadow:0 8px 26px rgba(0,0,0,.16);overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .status{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:11px;color:#4A5A64;background:var(--bg);flex:0 0 auto}
+  .appbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:12px 16px 14px;background:var(--bg)}
+  .appbar .back{font-size:20px;color:var(--navy);line-height:1}
+  .appbar .title{font-size:20px;font-weight:700;flex:1}
+  .appbar .ico{width:22px;height:22px;position:relative;color:var(--navy);font-size:16px;text-align:center}
+  .appbar .dot{position:absolute;top:-1px;right:-1px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+  .body{flex:1;overflow:hidden;padding:0 14px 8px;position:relative}
+  .scroll{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:20px}
+  .scroll::-webkit-scrollbar{width:5px}
+  .scroll::-webkit-scrollbar-thumb{background:#C7D0D5;border-radius:4px}
+  .fade{position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(to bottom,rgba(244,246,247,0),var(--bg));pointer-events:none}
+  .tabbar{flex:0 0 auto;height:62px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;padding:0 10px}
+  .tabbar .t{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--grey);font-weight:600}
+  .tabbar .t.on{color:var(--navy)}
+  .tabbar .t.on .b{background:var(--red);color:#fff}
+  .tabbar .b{width:56px;height:30px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:15px}
+
+  /* ---------- components ---------- */
+  .card{background:var(--card);border-radius:16px;box-shadow:0 1px 3px rgba(20,60,78,.09);padding:14px;margin-bottom:12px}
+  .card h4{font-size:15.5px;margin-bottom:10px}
+  .sep{height:1px;background:var(--line);margin:10px 0}
+
+  .search{background:#fff;border:1px solid var(--line);border-radius:14px;height:44px;display:flex;align-items:center;gap:9px;padding:0 13px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,60,78,.07)}
+  .search span{color:var(--grey);font-size:14px}
+  .search .mag{color:var(--red);font-size:15px}
+
+  .summary{background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,60,78,.09)}
+  .summary .big{font-size:17px;font-weight:700}
+  .summary .row{display:flex;justify-content:space-between;color:var(--grey);font-size:12.5px;margin-top:5px}
+
+  .chips{display:flex;gap:8px;margin-bottom:12px}
+  .chip{flex:1;height:38px;border:1px solid var(--line);background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:var(--navy)}
+  .chip.on{background:var(--red);border-color:var(--red);color:#fff}
+  .chip.sm{font-size:12px}
+
+  .segment{display:flex;background:#E4E8EA;border-radius:12px;padding:4px;margin-bottom:12px}
+  .segment div{flex:1;text-align:center;padding:8px 0;font-size:13px;font-weight:700;color:#6B7A85;border-radius:9px}
+  .segment div.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+  .alert{border:1px solid var(--red);background:#FDECEE;border-radius:14px;padding:12px 13px;display:flex;gap:10px;margin-bottom:12px}
+  .alert .tri{color:var(--red);font-size:16px;line-height:1.2}
+  .alert p{font-size:12.5px;line-height:1.5;color:var(--navy)}
+  .alert.amber{border-color:#E0A800;background:#FFF9E3}
+  .alert.amber .tri{color:#C79100}
+
+  .kv{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .kv .i{width:22px;text-align:center;font-size:13px;font-weight:800}
+  .kv .i.cur{width:auto;font-size:10px;letter-spacing:.3px;padding-right:1px}
+  .kv .k{color:var(--grey);font-size:13px;flex:1}
+  .kv .v{font-size:13.5px;font-weight:700;padding:5px 9px;border-radius:7px;background:#F1F4F5;max-width:170px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .v.g{background:var(--green-soft)} .v.r{background:var(--pink)} .v.y{background:var(--yellow-soft)}
+  .i.g{color:var(--green)} .i.r{color:var(--red)} .i.b{color:var(--blue)} .i.y{color:#C79100}
+
+  .btn{height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;font-weight:700;margin-top:4px}
+  .btn.call{border:1.5px solid var(--navy);color:var(--navy);background:#fff}
+  .btn.callp{background:var(--green);color:#fff;border:none}
+  .btn.rehab{border:1.5px solid var(--green);color:var(--green);background:#fff}
+  .btn.repo{border:1.5px solid var(--blue);color:var(--blue);background:#fff}
+  .btn.sms{border:1.5px solid var(--grey);color:#5B6B76;background:#fff}
+  .btnrow{display:flex;gap:9px;margin-top:9px}
+  .btnrow .btn{flex:1;margin-top:0;font-size:13.5px}
+
+  .bar{height:9px;border-radius:6px;background:#E4E8EA;overflow:hidden;margin:7px 0 5px;position:relative}
+  .bar i{display:block;height:100%;border-radius:6px;background:var(--green)}
+  .bar .mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--navy);left:75%}
+  .barlbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--grey)}
+
+  .row{background:#fff;border-radius:14px;padding:12px 13px;margin-bottom:10px;box-shadow:0 1px 3px rgba(20,60,78,.09)}
+  .row .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .row .nm{font-size:14.5px;font-weight:700;line-height:1.3}
+  .row .cn{font-size:11.5px;color:var(--grey);margin-top:2px}
+  .pill{font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:20px;white-space:nowrap}
+  .pill.lock{background:var(--pink);color:var(--red)}
+  .pill.on{background:var(--green-soft);color:#1D8237}
+  .pill.due{background:var(--yellow-soft);color:#8A6A00}
+  .pill.done{background:#E7EBED;color:#5B6B76}
+  .pillstack{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+  .pill.par10{background:#EEF1F3;color:#5B6B76}
+  .pill.par30{background:var(--yellow-soft);color:#8A6A00}
+  .pill.par90{background:var(--pink);color:var(--red)}
+  .donetxt{color:var(--grey);font-weight:600}
+  .ask{background:var(--yellow-soft);border:1px solid #EFDC94;border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .ask .l{font-size:11.5px;color:#8A6A00;font-weight:700;line-height:1.3}
+  .ask .n{font-size:18px;font-weight:800;color:#6E5500}
+  .foot2{display:flex;justify-content:space-between;margin-top:8px;font-size:11.5px;color:var(--grey)}
+  .foot2 b{color:#5B6B76;font-weight:700}
+  .chev{color:#B9C4CA;font-size:22px;line-height:1;margin-left:6px;align-self:center}
+  .repohint{margin-top:8px;font-size:11.5px;color:#5B6B76;background:#EEF1F3;border-radius:9px;padding:7px 10px;line-height:1.4;display:flex;gap:7px;align-items:center}
+  .repohint .ic{color:var(--blue);font-size:12px}
+  .gap{text-align:center;color:#B9C4CA;font-size:15px;letter-spacing:4px;margin:0 0 10px}
+  .row .meta{display:flex;justify-content:space-between;margin-top:9px;font-size:12px;color:var(--grey)}
+  .row .meta b{color:var(--navy);font-weight:700}
+  .rank{width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .rankwrap{display:flex;gap:9px;align-items:flex-start}
+
+  .earn{background:#143C4E;border-radius:16px;padding:14px;margin-bottom:12px;color:#fff}
+  .earn h5{font-size:12px;font-weight:700;opacity:.75;letter-spacing:.4px;text-transform:uppercase;margin-bottom:11px}
+  .earn .two{display:flex;gap:10px}
+  .earn .b1{flex:1;background:rgba(255,255,255,.09);border-radius:11px;padding:10px}
+  .earn .b1 .n{font-size:16px;font-weight:800}
+  .earn .b1 .l{font-size:10.5px;opacity:.72;margin-top:3px;line-height:1.35}
+  .earn .b1.hi{background:var(--yellow);color:#3A3000}
+  .earn .b1.hi .l{opacity:.8}
+  .earn .foot{font-size:11px;opacity:.78;margin-top:10px;line-height:1.5}
+  .earn .bar{background:rgba(255,255,255,.18);margin-top:12px}
+  .earn .bar i{background:var(--yellow)}
+  .earn .bar .mark{background:#fff}
+  .earn .barlbl{color:rgba(255,255,255,.75)}
+
+  .payoff{background:var(--green-soft);border:1px solid #B6E4C2;border-radius:14px;padding:13px;margin-bottom:12px}
+  .payoff .l{font-size:12px;color:#1D6B33;line-height:1.45}
+  .payoff .n{font-size:24px;font-weight:800;color:#166B2E;margin:5px 0 2px}
+  .payoff .s{font-size:11.5px;color:#3E7A50}
+
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tool{background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(20,60,78,.09);height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;padding:8px;text-align:center;position:relative}
+  .tool .ci{width:56px;height:56px;border-radius:50%;background:var(--red-soft);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--red)}
+  .tool .tl{font-size:14.5px;font-weight:700;line-height:1.25}
+  .tool.new{outline:2px dashed var(--yellow);outline-offset:-2px}
+  .tool.new::after{content:"NEW";position:absolute;top:8px;left:8px;background:var(--yellow);color:#3A3000;font-size:9px;font-weight:800;padding:2px 6px;border-radius:20px}
+  .badge{position:absolute;top:10px;right:10px;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:20px;height:20px;border-radius:20px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+  .stack{font-size:11.5px;color:var(--grey);margin:2px 0 10px;font-weight:700;letter-spacing:.3px}
+
+  /* ---- Payment Instructions (screen 6) ---- */
+  .pi-switch{width:360px;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:14px;box-shadow:0 1px 3px rgba(20,60,78,.09)}
+  .pi-switch-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--grey)}
+  .pi-flags{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  .pi-flags button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 11px;font-size:12px;font-weight:700;color:var(--navy);cursor:pointer;font-family:inherit}
+  .pi-flags button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .pi-ctx{font-size:13px;color:#5B6B76;margin:4px 2px 2px}
+  .pi-hint{font-size:12px;color:var(--grey);margin:0 2px 12px}
+  .pi-op{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:12px 13px;margin-bottom:10px;box-shadow:0 1px 3px rgba(20,60,78,.09);cursor:pointer;transition:transform .06s}
+  .pi-op:active{transform:scale(.985)}
+  .pi-op .lg{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;flex:0 0 auto}
+  .pi-op .nm{font-size:14.5px;font-weight:700}
+  .pi-op .sub{font-size:11.5px;color:var(--grey);font-weight:600;margin-top:2px}
+  .pi-op .go{color:#B9C4CA;font-size:22px}
+  .pi-modal{position:absolute;inset:0;background:rgba(20,60,78,.6);display:none;align-items:center;justify-content:center;padding:14px;z-index:6}
+  .pi-modal.show{display:flex}
+  .pi-sheet{background:#fff;border-radius:18px;width:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+  .pi-sheet .hd{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .pi-sheet .hd .lg{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;flex:0 0 auto}
+  .pi-sheet .hd .nm{font-size:15px;font-weight:800;flex:1}
+  .pi-sheet .hd .cl{font-size:16px;color:var(--grey);cursor:pointer;padding:2px 6px}
+  .pi-save{font-size:12px;font-weight:800;color:#fff;background:var(--navy);border-radius:8px;padding:6px 10px;text-decoration:none;display:none;align-items:center;gap:5px;cursor:pointer}
+  .pi-posterwrap{padding:14px;overflow-y:auto;flex:1 1 auto;min-height:0}
+  .pi-poster{width:100%;border-radius:10px;display:block}
+  .pi-ph{border:2px dashed #C7D0D5;border-radius:12px;background:#F4F6F7;padding:30px 16px;text-align:center;color:#5B6B76}
+  .pi-ph .ic{font-size:30px}
+  .pi-ph .t1{font-size:14px;font-weight:800;color:var(--navy);margin-top:8px}
+  .pi-ph .t2{font-size:11.5px;margin-top:6px;line-height:1.5}
+  .pi-ph .op{font-weight:700}
+  .btn.pi-entry{border:1.5px solid var(--navy);color:var(--navy);background:#fff;margin-bottom:12px;cursor:pointer}
+
+  /* ---- product-type filter (My Customers) ---- */
+  .pchips{display:flex;gap:7px;margin-bottom:9px;flex-wrap:wrap}
+  .pchip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--navy);cursor:pointer;white-space:nowrap}
+  .pchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .sortnote{font-size:11px;color:var(--grey);font-weight:600;margin:0 2px 10px}
+  .row .cn .sd{color:#8C9AA3}
+  #mc-status .chip{position:relative;overflow:visible}
+  .cbadge{position:absolute;top:-8px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:12px;background:#fff;color:var(--navy);border:1.5px solid var(--navy);font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
+  .chip.on .cbadge{background:#fff;color:var(--red);border-color:#fff}
+  .nextpay{background:var(--green-soft);border:1px solid #B6E4C2;border-radius:10px;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .nextpay .l{font-size:11.5px;color:#1D6B33;font-weight:700}
+  .nextpay .n{font-size:15px;font-weight:800;color:#166B2E}
+
+  /* ---- multi-option amount-to-pay (Overdue cards) ---- */
+  .opts{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+  .opt{border:1px solid var(--line);border-radius:11px;padding:9px 11px;background:#FBFCFC}
+  .opt.enable{background:var(--yellow-soft);border-color:#EFDC94}
+  .opt.light{background:#F4FAFF;border-color:#CFE4F7}
+  .opt .r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .opt .lbl{font-size:11.5px;font-weight:700;color:#4A5A64;line-height:1.25}
+  .opt.enable .lbl{color:#8A6A00}
+  .opt .amt{font-size:16px;font-weight:800;color:var(--navy);white-space:nowrap}
+  .opt .r2{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+  .opt .oearn{font-size:11.5px;color:var(--green);font-weight:700}
+  .opt .oearn.zero{color:var(--grey)}
+  .opt .payoff-tag{font-size:10px;font-weight:800;color:#166B2E;background:var(--green-soft);padding:2px 7px;border-radius:20px}
+  .opt .cap-tag{font-size:10px;font-weight:800;color:var(--red);background:var(--pink);padding:2px 7px;border-radius:20px}
+
+  /* ---- commission-complete + no-assurance blocks (Customer Details) ---- */
+  .earn.done{background:#1D6B33}
+  .earn.done .bar i{background:#fff}
+  .commwarn{background:#3E1E1E;border-radius:16px;padding:14px;margin-bottom:12px;color:#fff}
+  .commwarn h5{font-size:12px;font-weight:700;opacity:.75;letter-spacing:.4px;text-transform:uppercase;margin-bottom:10px}
+  .commwarn .zero{font-size:22px;font-weight:800;color:#FF9B9B}
+  .commwarn .zl{font-size:11px;opacity:.75;margin-bottom:10px}
+  .commwarn .msg{display:flex;gap:9px;background:rgba(255,255,255,.08);border-radius:11px;padding:10px 11px;font-size:12px;line-height:1.45}
+  .commwarn .msg .tri{color:#FFB84D;font-size:15px;line-height:1.1}
+  .commwarn .link{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:11px;background:#fff;color:#3E1E1E;border-radius:10px;height:40px;font-size:13px;font-weight:800;text-decoration:none}
+
+  /* ---- upcoming slider ---- */
+  .slider-card{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(20,60,78,.09)}
+  .slider-card .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+  .slider-card .lab{font-size:12px;font-weight:700;color:var(--navy)}
+  .slider-card .val{font-size:13px;font-weight:800;color:var(--red)}
+  .slider-card input[type=range]{width:100%;accent-color:var(--red);margin:2px 0 4px}
+  .slider-card .ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--grey);font-weight:700}
+  .slider-card .cnt{font-size:11.5px;color:#5B6B76;margin-top:8px;text-align:center;font-weight:600}
+  .slider-card .cnt b{color:var(--green)}
+
+  /* ---- PI copy-text ---- */
+  .pi-copywrap{padding:0 14px 14px}
+  .pi-copy-h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--grey);margin-bottom:6px}
+  .pi-copy-txt{background:#F4F6F7;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:12px;line-height:1.5;color:var(--navy);white-space:pre-wrap;margin-bottom:8px}
+  .pi-copy-btn{width:100%;height:42px;border:none;border-radius:10px;background:var(--navy);color:#fff;font-size:13.5px;font-weight:800;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .pi-copy-btn.ok{background:var(--green)}
+</style>
+</head>
+<body>
+  <div class="page-head">
+    <h1>Malawi Ofeefee — My Customers &amp; My Payments</h1>
+    <p>Draft v1 · the same screens as the Madagascar mockup, rebuilt with <b>real Malawi contract data</b> (September 2025 sales). All prices in Malawi Kwacha (MWK); there is <b>no weekly payment</b>, so every customer shows the amount to get enabled and the 30-day (monthly) amount.</p>
+  </div>
+  <div class="legend">
+    <div class="ttl">Worked example — contract A30223751, Mwenebwiba Bright</div>
+    <b>Product</b> Biolite 1550 (Small Solar Home System) · <b>Total price</b> MWK 504,000 · <b>Monthly</b> MWK 19,500 · <b>Term</b> 24 months · <b>Signed</b> 19 Sep 2025 · <b>Agent commission</b> 9% (Malawi NNNF).<br>
+    <b style="color:#C79100">No weekly payment in Malawi →</b> the two amounts shown everywhere are the <b>amount to get enabled</b> (arrears) and the <b>+30-day amount</b> (arrears + one monthly payment). Standalone monthly = MWK 19,500.
+  </div>
+  <div class="grid">
+<div class="slot">
+  <h3>1 · Tools</h3>
+  <div class="cap">Malawi build. Customer Payments carries the count of locked contracts waiting.</div>
+  <div class="phone">
+    <div class="status"><span>10:37</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="title">Tools</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="tools">
+        <div class="tool new"><div class="ci">👥</div><div class="tl">My Customers</div></div>
+        <div class="tool new"><div class="badge">24</div><div class="ci">📅</div><div class="tl">Customer Payments</div></div>
+        <div class="tool"><div class="ci">📄</div><div class="tl">Contract &amp; Rules</div></div>
+        <div class="tool"><div class="ci">💳</div><div class="tl">Payment Details</div></div>
+        <div class="tool"><div class="ci">📈</div><div class="tl">Sales Management</div></div>
+        <div class="tool"><div class="ci">👛</div><div class="tl">Wallet Permission</div></div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Home</div><div class="t on"><div class="b">🔧</div>Tools</div><div class="t"><div class="b">👤</div>Details</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Malawi context.</b> Same Ofeefee tools, real Malawi portfolio behind them. Amounts are in Malawi Kwacha (MWK) and there is <b>no weekly payment</b> — only a monthly (30-day) cycle.</div>
+</div>
+<div class="slot">
+  <h3>2 · My Customers</h3>
+  <div class="cap">Real Malawi portfolio: 346 contracts signed Sep 2025. Counts sit on the status chips.</div>
+  <div class="phone">
+    <div class="status"><span>10:41</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">My Customers</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="search"><span class="mag">🔍</span><span>Search name or contract number…</span></div>
+      <div class="pchips" id="mc-pchips">
+        <div class="chip on sm" data-p="all">All Products</div>
+        <div class="chip sm" data-p="small">Small SHS</div>
+        <div class="chip sm" data-p="large">Large SHS</div>
+        <div class="chip sm" data-p="phone">Lockable Smartphones</div>
+      </div>
+      <div class="chips" id="mc-status">
+        <div class="chip on sm" data-s="all">All<span class="cbadge">346</span></div>
+        <div class="chip sm" data-s="enabled">Enabled<span class="cbadge">275</span></div>
+        <div class="chip sm" data-s="locked">Locked<span class="cbadge">24</span></div>
+      </div>
+      <div class="sortnote" id="mc-sortnote">Sorted by signing date — most recent first</div>
+      <div id="mc-list">
+      <div class="row" data-status="enabled" data-product="small">
+        <div class="top">
+          <div><div class="nm">Martha Kabichi</div><div class="cn">A92619301 · Biolite 1550</div></div>
+          <div class="pill on">ENABLED</div>
+        </div>
+        <div class="bar"><i style="width:46%"></i></div>
+        <div class="meta"><span>46% paid off</span><span>Outstanding <b>MWK 252,000</b></span></div>
+      </div>
+      <div class="row" data-status="enabled" data-product="small">
+        <div class="top">
+          <div><div class="nm">Cecelia Henry</div><div class="cn">A25793318 · Spark Start 10W</div></div>
+          <div class="pill on">ENABLED</div>
+        </div>
+        <div class="bar"><i style="width:45%"></i></div>
+        <div class="meta"><span>45% paid off</span><span>Outstanding <b>MWK 175,000</b></span></div>
+      </div>
+      <div class="row" data-status="enabled" data-product="small">
+        <div class="top">
+          <div><div class="nm">Chimwemwe Munthali</div><div class="cn">A59592754 · Biolite 625</div></div>
+          <div class="pill on">ENABLED</div>
+        </div>
+        <div class="bar"><i style="width:51%"></i></div>
+        <div class="meta"><span>51% paid off</span><span>Outstanding <b>MWK 204,000</b></span></div>
+      </div>
+      <div class="row" data-status="locked" data-product="small">
+        <div class="top">
+          <div><div class="nm">Mwenebwiba Bright</div><div class="cn">A30223751 · Biolite 1550</div></div>
+          <div class="pill lock">LOCKED</div>
+        </div>
+        <div class="bar"><i style="width:43%"></i></div>
+        <div class="meta"><span>43% paid off</span><span>Outstanding <b>MWK 286,500</b></span></div>
+      </div>
+      <div class="row" data-status="locked" data-product="small">
+        <div class="top">
+          <div><div class="nm">Christina Gondwe</div><div class="cn">A29503266 · Biolite 1550</div></div>
+          <div class="pill lock">LOCKED</div>
+        </div>
+        <div class="bar"><i style="width:35%"></i></div>
+        <div class="meta"><span>35% paid off</span><span>Outstanding <b>MWK 304,200</b></span></div>
+      </div>
+      <div class="row" data-status="paidoff" data-product="small">
+        <div class="top">
+          <div><div class="nm">Mike Damiano Zipala</div><div class="cn">A27753448 · Biolite 1550</div></div>
+          <div class="pill done">PAID OFF</div>
+        </div>
+        <div class="bar"><i style="width:100%"></i></div>
+        <div class="meta"><span>100% paid off</span><span>Outstanding <b>MWK 0</b></span></div>
+      </div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Home</div><div class="t on"><div class="b">🔧</div>Tools</div><div class="t"><div class="b">👤</div>Details</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Real portfolio totals.</b> Badges show the true book — <b>All 346 · Enabled 275 · Locked 24</b> — from the September 2025 Malawi contracts.</div>
+  <div class="note"><b>Product filter (Malawi).</b> Offers the full Malawi product set — <b>Small SHS</b>, <b>Large SHS</b> and <b>Lockable Smartphones</b>. Every sample contract here is a Small SHS, so the other two categories are empty in this mockup but would populate in the live app.</div>
+  <div class="note q"><b>Real names, contract numbers, products and MWK prices</b> (e.g. Mwenebwiba Bright · A30223751 · Biolite 1550 · MWK 504,000 total). Only the layout is a mockup.</div>
+</div>
+<div class="slot">
+  <h3>3 · Customer Details — locked</h3>
+  <div class="cap">Real locked contract. No weekly line — Term and Monthly amount, then the amount to reactivate.</div>
+  <div class="phone">
+    <div class="status"><span>10:43</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">Customer Details</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="card">
+        <div class="kv"><span class="i b">👤</span><span class="k">Customer Name</span><span class="v g">Mwenebwiba Bright</span></div>
+        <div class="kv"><span class="i g">#</span><span class="k">Contract</span><span class="v g">A30223751</span></div>
+        <div class="kv"><span class="i b">📦</span><span class="k">Product</span><span class="v">Biolite 1550</span></div>
+        <div class="kv"><span class="i b">⏱</span><span class="k">Term</span><span class="v">24 months</span></div>
+        <div class="kv"><span class="i b cur">MWK</span><span class="k">Monthly Payment Amount</span><span class="v">19,500 MWK</span></div>
+        <div class="kv"><span class="i b">📅</span><span class="k">Signing Date</span><span class="v">19 Sep 2025</span></div>
+        <div class="kv"><span class="i r">🔒</span><span class="k">Status</span><span class="v r">LOCKED · 9 days</span></div>
+        <div class="kv"><span class="i r cur">MWK</span><span class="k">Outstanding Balance</span><span class="v r">286,500</span></div>
+        <div class="bar"><i style="width:43%"></i></div>
+        <div class="barlbl"><span><b style="color:var(--navy)">43%</b> paid off</span><span>MWK 217,500 of 504,000</span></div>
+        <div class="ask"><div class="l">Amount to pay to get enabled</div><div class="n">MWK 19,500</div></div>
+      </div>
+      <div class="payoff">
+        <div class="l">If Mwenebwiba pays MWK 19,500, you earn</div>
+        <div class="n">+ MWK 1,755</div>
+        <div class="s">9% agent commission on the amount paid</div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Home</div><div class="t on"><div class="b">🔧</div>Tools</div><div class="t"><div class="b">👤</div>Details</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Locked → amount to get enabled + commission.</b> The screen shows the arrears needed to reactivate the unit and the 9% the agent earns from that payment.</div>
+  <div class="note"><b>No weekly row.</b> Malawi pays on a 30-day cycle only, so the detail lists <b>Monthly Payment Amount</b> and drops the weekly line.</div>
+</div>
+<div class="slot">
+  <h3>4 · Customer Details — enabled</h3>
+  <div class="cap">Real enabled contract. Shows the next due date, no per-payment commission.</div>
+  <div class="phone">
+    <div class="status"><span>10:45</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">Customer Details</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="card">
+        <div class="kv"><span class="i b">👤</span><span class="k">Customer Name</span><span class="v g">Miloss Chapalapasa</span></div>
+        <div class="kv"><span class="i g">#</span><span class="k">Contract</span><span class="v g">A28282097</span></div>
+        <div class="kv"><span class="i b">📦</span><span class="k">Product</span><span class="v">Biolite 1550</span></div>
+        <div class="kv"><span class="i b">⏱</span><span class="k">Term</span><span class="v">24 months</span></div>
+        <div class="kv"><span class="i b cur">MWK</span><span class="k">Monthly Payment Amount</span><span class="v">19,500 MWK</span></div>
+        <div class="kv"><span class="i b">📅</span><span class="k">Signing Date</span><span class="v">19 Sep 2025</span></div>
+        <div class="kv"><span class="i g">✓</span><span class="k">Status</span><span class="v g">ENABLED</span></div>
+        <div class="kv"><span class="i r cur">MWK</span><span class="k">Outstanding Balance</span><span class="v r">268,000</span></div>
+        <div class="bar"><i style="width:47%"></i></div>
+        <div class="barlbl"><span><b style="color:var(--navy)">47%</b> paid off</span><span>MWK 236,000 of 504,000</span></div>
+        <div class="nextpay"><div class="l">Next payment due</div><div class="n">24 Aug 2026</div></div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Home</div><div class="t on"><div class="b">🔧</div>Tools</div><div class="t"><div class="b">👤</div>Details</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Enabled → next payment due.</b> A current customer shows <b>Next payment due</b> (the date credit runs out) instead of an amount-to-pay block, and no per-payment commission — that only appears for locked customers.</div>
+</div>
+<div class="slot">
+  <h3>5 · Customer Details — paid off</h3>
+  <div class="cap">Real paid-off contract (6-month deal). Commission fully earned; customer owns the unit.</div>
+  <div class="phone">
+    <div class="status"><span>10:46</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">Customer Details</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="card">
+        <div class="kv"><span class="i b">👤</span><span class="k">Customer Name</span><span class="v g">Mike Damiano Zipala</span></div>
+        <div class="kv"><span class="i g">#</span><span class="k">Contract</span><span class="v g">A27753448</span></div>
+        <div class="kv"><span class="i b">📦</span><span class="k">Product</span><span class="v">Biolite 1550</span></div>
+        <div class="kv"><span class="i b">⏱</span><span class="k">Term</span><span class="v">6 months</span></div>
+        <div class="kv"><span class="i b cur">MWK</span><span class="k">Monthly Payment Amount</span><span class="v">65,000 MWK</span></div>
+        <div class="kv"><span class="i b">📅</span><span class="k">Signing Date</span><span class="v">19 Sep 2025</span></div>
+        <div class="kv"><span class="i g">✓</span><span class="k">Status</span><span class="v g">PAID OFF</span></div>
+        <div class="kv"><span class="i g cur">MWK</span><span class="k">Outstanding Balance</span><span class="v g">0</span></div>
+        <div class="bar"><i style="width:100%"></i></div>
+        <div class="barlbl"><span><b style="color:var(--navy)">100%</b> paid off</span><span>MWK 455,000 of 455,000</span></div>
+      </div>
+      <div class="earn done">
+        <h5>Your commission on this contract</h5>
+        <div class="two">
+          <div class="b1"><div class="n">MWK 40,950</div><div class="l">Earned</div></div>
+          <div class="b1"><div class="n">MWK 0</div><div class="l">Still to earn</div></div>
+        </div>
+        <div class="bar"><i style="width:100%"></i></div>
+        <div class="barlbl"><span>Lifetime commission MWK 40,950</span><span>100% released ✓</span></div>
+        <div class="foot">This contract is fully paid — the customer now owns the unit outright.</div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Home</div><div class="t on"><div class="b">🔧</div>Tools</div><div class="t"><div class="b">👤</div>Details</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Paid off.</b> A 6-month contract at 100%. Lifetime agent commission is 9% of the contract value, fully released.</div>
+</div>
+<div class="slot">
+  <h3>6 · Customer Payments — Overdue</h3>
+  <div class="cap">Real locked contracts, ranked by days late. Two options: get enabled, or +30 days of light.</div>
+  <div class="phone">
+    <div class="status"><span>10:49</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">Customer Payments</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="segment"><div class="on">Overdue (24)</div><div>Upcoming (242)</div></div>
+      <div class="btn pi-entry" onclick="document.getElementById('screen-pi').scrollIntoView({behavior:'smooth',block:'start'});">📖 Payment Instructions</div>
+      <div class="payoff">
+        <div class="l">If the customers on this list pay to get enabled</div>
+        <div class="n">+ MWK 33,615</div>
+        <div class="s">goes into your wallet as commission</div>
+      </div>
+      <div class="alert amber"><div class="tri">🚩</div><p><b>Start at the top.</b> Ranked by days late within each bucket. Reactivating a locked unit stops it sliding further into arrears.</p></div>
+      <div class="chips" id="ov-buckets">
+        <div class="chip on sm" data-par="all">All 24</div>
+        <div class="chip sm" data-par="0-30">Par 0–30</div>
+        <div class="chip sm" data-par="30">Par 30+</div>
+        <div class="chip sm" data-par="90">Par 90+</div>
+      </div>
+      <div id="ov-list">
+      <div class="row" data-par="0-30" data-days="2">
+        <div class="rankwrap"><div class="rank">1</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Gerald Chanamuna</div><div class="cn">A47546317 · 2 days late · Kasungu</div></div>
+            <div class="pillstack"><div class="pill par10">PAR 0–30</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Amount to pay to get enabled</div><div class="amt">MWK 18,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 1,620</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 days of light <span style="opacity:.65;font-weight:600">enabled + monthly</span></div><div class="amt">MWK 36,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 3,240</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="row" data-par="0-30" data-days="9">
+        <div class="rankwrap"><div class="rank">2</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Mwenebwiba Bright</div><div class="cn">A30223751 · 9 days late · Nkhotakota</div></div>
+            <div class="pillstack"><div class="pill par10">PAR 0–30</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Amount to pay to get enabled</div><div class="amt">MWK 19,500</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 1,755</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 days of light <span style="opacity:.65;font-weight:600">enabled + monthly</span></div><div class="amt">MWK 39,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 3,510</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="row" data-par="0-30" data-days="13">
+        <div class="rankwrap"><div class="rank">3</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Mery Munkhondia</div><div class="cn">A77307761 · 13 days late · Chitipa</div></div>
+            <div class="pillstack"><div class="pill par10">PAR 0–30</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Amount to pay to get enabled</div><div class="amt">MWK 18,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 1,620</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 days of light <span style="opacity:.65;font-weight:600">enabled + monthly</span></div><div class="amt">MWK 36,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 3,240</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="row" data-par="0-30" data-days="17">
+        <div class="rankwrap"><div class="rank">4</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Vitumbiko Nguluwe</div><div class="cn">A28317499 · 17 days late · Mzimba</div></div>
+            <div class="pillstack"><div class="pill par10">PAR 0–30</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Amount to pay to get enabled</div><div class="amt">MWK 18,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 1,620</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 days of light <span style="opacity:.65;font-weight:600">enabled + monthly</span></div><div class="amt">MWK 36,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 3,240</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="gap" id="ov-gap">· · · 16 more locked contracts · · ·</div>
+      <div class="row" data-par="30" data-days="33">
+        <div class="rankwrap"><div class="rank">5</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Thembisa Mulife</div><div class="cn">A18725318 · 33 days late · Mchinji</div></div>
+            <div class="pillstack"><div class="pill par30">PAR 30+</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Amount to pay to get enabled</div><div class="amt">MWK 35,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 3,150</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 days of light <span style="opacity:.65;font-weight:600">enabled + monthly</span></div><div class="amt">MWK 52,500</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 4,725</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="row" data-par="30" data-days="46">
+        <div class="rankwrap"><div class="rank">6</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Jolamu Elise</div><div class="cn">A17358584 · 46 days late · Lilongwe</div></div>
+            <div class="pillstack"><div class="pill par30">PAR 30+</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Amount to pay to get enabled</div><div class="amt">MWK 35,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 3,150</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 days of light <span style="opacity:.65;font-weight:600">enabled + monthly</span></div><div class="amt">MWK 52,500</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 4,725</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="row" data-par="30" data-days="47">
+        <div class="rankwrap"><div class="rank">7</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">Alineti Francisco</div><div class="cn">A94612370 · 47 days late · Dowa</div></div>
+            <div class="pillstack"><div class="pill par30">PAR 30+</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Amount to pay to get enabled</div><div class="amt">MWK 35,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 3,150</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 days of light <span style="opacity:.65;font-weight:600">enabled + monthly</span></div><div class="amt">MWK 52,500</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 4,725</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="row" data-par="90" data-days="289">
+        <div class="rankwrap"><div class="rank">8</div><div style="flex:1">
+          <div class="top">
+            <div><div class="nm">SHONNY KAIPA</div><div class="cn">A26557180 · 289 days late · Mangochi</div></div>
+            <div class="pillstack"><div class="pill par90">PAR 90+</div></div><div class="chev">›</div>
+          </div>
+          <div class="opts">
+            <div class="opt enable">
+              <div class="r1"><div class="lbl">Amount to pay to get enabled</div><div class="amt">MWK 195,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 17,550</span></div>
+            </div>
+            <div class="opt light">
+              <div class="r1"><div class="lbl">+ 30 days of light <span style="opacity:.65;font-weight:600">enabled + monthly</span></div><div class="amt">MWK 214,500</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 19,305</span></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Home</div><div class="t on"><div class="b">🔧</div>Tools</div><div class="t"><div class="b">👤</div>Details</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>Two options per customer (no weekly).</b> <b>Amount to pay to get enabled</b> (arrears) and <b>+ 30 days of light</b> (arrears + one monthly payment), each with the 9% the agent earns.</div>
+  <div class="note"><b>Buckets from real data.</b> The 24 locked contracts split <b>Par 0–30: 12 · Par 30+: 9 · Par 90+: 1</b>. Par 0–30 is ordered fewest-days-late first.</div>
+  <div class="note"><b>The cap in action — SHONNY KAIPA.</b> 289 days late, only 7% paid: his +30-day amount would exceed the balance, so it caps to the outstanding and relabels <i>Fully pay off this unit</i>.</div>
+  <div class="note q"><b>FOR DEV — commission (9%).</b> Shown as a flat 9% of the amount paid (Malawi NNNF rate). The real release follows the deal's earning curve (e.g. 30% upfront / 20% at 3 months) — wire the curve before build.</div>
+</div>
+<div class="slot">
+  <h3>7 · Customer Payments — Upcoming</h3>
+  <div class="cap">Real enabled contracts, soonest due first. One 30-day option each (no weekly).</div>
+  <div class="phone">
+    <div class="status"><span>10:49</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">Customer Payments</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="segment"><div>Overdue (24)</div><div class="on">Upcoming (242)</div></div>
+      <div class="btn pi-entry" onclick="document.getElementById('screen-pi').scrollIntoView({behavior:'smooth',block:'start'});">📖 Payment Instructions</div>
+      <div class="alert amber"><div class="tri">🚩</div><p>Call these customers <b>before</b> the due date. A customer who never locks never costs you a wallet band.</p></div>
+      <div class="slider-card">
+        <div class="top"><span class="lab">Show payments due within</span><span class="val" id="up-val">30 days</span></div>
+        <input type="range" min="1" max="30" value="30" id="up-slider">
+        <div class="ends"><span>1 day</span><span>30 days</span></div>
+        <div class="cnt" id="up-cnt"><b>242</b> customers due within 30 days</div>
+      </div>
+      <div id="up-list">
+      <div class="up-item" data-days="0">
+        <div class="stack">DUE TODAY · 5 AUG 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">Clement Dickson</div><div class="cn">A20271482 · Biolite 1550 · Ntcheu</div></div>
+            <div class="pill due">DUE TODAY</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 days of light <span style="opacity:.65;font-weight:600">monthly</span></div><div class="amt">MWK 18,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 1,620</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Remind</div><div class="btn call">📞 Call</div></div>
+        </div>
+      </div>
+      <div class="up-item" data-days="1">
+        <div class="stack">DUE IN 1 DAY · 6 AUG 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">Dorica Salanda</div><div class="cn">A10272090 · Biolite 1550 · Mzimba</div></div>
+            <div class="pill due">1 DAY</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 days of light <span style="opacity:.65;font-weight:600">monthly</span></div><div class="amt">MWK 18,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 1,620</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Remind</div><div class="btn call">📞 Call</div></div>
+        </div>
+      </div>
+      <div class="up-item" data-days="3">
+        <div class="stack">DUE IN 3 DAYS · 8 AUG 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">James Mumba</div><div class="cn">A17521508 · Biolite 1550 · Mzimba</div></div>
+            <div class="pill due">3 DAYS</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 days of light <span style="opacity:.65;font-weight:600">monthly</span></div><div class="amt">MWK 18,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 1,620</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Remind</div><div class="btn call">📞 Call</div></div>
+        </div>
+      </div>
+      <div class="up-item" data-days="6">
+        <div class="stack">DUE IN 6 DAYS · 11 AUG 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">Meria Kaunda</div><div class="cn">A60848737 · Biolite 1550 · Mulanje</div></div>
+            <div class="pill due">6 DAYS</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 days of light <span style="opacity:.65;font-weight:600">monthly</span></div><div class="amt">MWK 18,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 1,620</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Remind</div><div class="btn call">📞 Call</div></div>
+        </div>
+      </div>
+      <div class="up-item" data-days="10">
+        <div class="stack">DUE IN 10 DAYS · 15 AUG 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">Bright Chirwa</div><div class="cn">A08764438 · Spark Start 10W · Kasungu</div></div>
+            <div class="pill due">10 DAYS</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 days of light <span style="opacity:.65;font-weight:600">monthly</span></div><div class="amt">MWK 17,500</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 1,575</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Remind</div><div class="btn call">📞 Call</div></div>
+        </div>
+      </div>
+      <div class="up-item" data-days="16">
+        <div class="stack">DUE IN 16 DAYS · 21 AUG 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">Memory Moyo</div><div class="cn">A03681822 · Biolite 1550 · Mzimba</div></div>
+            <div class="pill due">16 DAYS</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 days of light <span style="opacity:.65;font-weight:600">monthly</span></div><div class="amt">MWK 18,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 1,620</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Remind</div><div class="btn call">📞 Call</div></div>
+        </div>
+      </div>
+      <div class="up-item" data-days="24">
+        <div class="stack">DUE IN 24 DAYS · 29 AUG 2026</div>
+        <div class="row">
+          <div class="top">
+            <div><div class="nm">Dofina Isaak</div><div class="cn">A00503536 · Biolite 1550 · Lilongwe</div></div>
+            <div class="pill due">24 DAYS</div>
+          </div>
+          <div class="opts">
+            <div class="opt light">
+              <div class="r1"><div class="lbl">30 days of light <span style="opacity:.65;font-weight:600">monthly</span></div><div class="amt">MWK 18,000</div></div>
+              <div class="r2"><span class="oearn">You earn MWK 1,620</span></div>
+            </div>
+          </div>
+          <div class="btnrow"><div class="btn sms">💬 Remind</div><div class="btn call">📞 Call</div></div>
+        </div>
+      </div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Home</div><div class="t on"><div class="b">🔧</div>Tools</div><div class="t"><div class="b">👤</div>Details</div></div>
+    </div></div>
+  </div>
+  <div class="note"><b>One option (no weekly).</b> Each upcoming customer shows just the <b>30 days of light</b> monthly amount and the 9% the agent earns.</div>
+  <div class="note"><b>Monthly slider (1–30 days).</b> Live counts: 5 due within 1 day, 97 within 7, 242 within 30. Only a 7-customer sample is shown here.</div>
+  <div class="note"><b>Total-commission box lives on Overdue only</b>, not here.</div>
+</div>
+<div class="slot" id="screen-pi">
+  <h3>8 · Payment Instructions</h3>
+  <div class="cap">Malawi operators. Tapping one shows a poster placeholder plus a copy-to-SMS text.</div>
+  <div class="phone">
+    <div class="status"><span>10:52</span><span>▾ ⏻ ✈ ▮</span></div>
+    <div class="appbar"><div class="ico">←</div><div class="title">Payment Instructions</div><div class="ico">🔔<span class="dot"></span></div><div class="ico">🌐</div></div>
+    <div class="body"><div class="scroll">
+      <div class="pi-ctx">Showing operators for 🇲🇼 <b>Malawi</b></div>
+      <div class="pi-hint">Tap an operator to show your customer how to pay.</div>
+      <div id="pi-list">
+        <div class="pi-op" onclick="piOpen('airtel')"><span class="lg" style="background:#ED1C24">AM</span><div style="flex:1"><div class="nm">Airtel Money</div><div class="sub">Mobile money · tap for instructions</div></div><span class="go">›</span></div>
+        <div class="pi-op" onclick="piOpen('tnm')"><span class="lg" style="background:#00A550">TM</span><div style="flex:1"><div class="nm">TNM Mpamba</div><div class="sub">Mobile money · tap for instructions</div></div><span class="go">›</span></div>
+      </div>
+      <div class="pi-modal" id="pi-modal">
+        <div class="pi-sheet">
+          <div class="hd"><span class="lg" id="pi-modal-lg"></span><span class="nm" id="pi-modal-nm"></span><span class="cl" onclick="piClose()">✕</span></div>
+          <div class="pi-posterwrap"><div class="pi-ph"><div class="ic">🖼️</div><div class="t1" id="pi-poster-t">Operator poster</div><div class="t2">Drop the real <span class="op" id="pi-poster-op">operator</span> artwork here.</div></div></div>
+          <div class="pi-copywrap">
+            <div class="pi-copy-h">Instructions text — send to customer by SMS</div>
+            <div class="pi-copy-txt" id="pi-copy-txt"></div>
+            <button class="pi-copy-btn" id="pi-copy-btn" onclick="piCopy()">⧉ Copy instructions text</button>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="t"><div class="b">🏠</div>Home</div><div class="t on"><div class="b">🔧</div>Tools</div><div class="t"><div class="b">👤</div>Details</div></div>
+    </div></div>
+  </div>
+  <div class="note q"><b>Malawi operators.</b> Airtel Money and TNM Mpamba are the two dominant mobile-money services. Posters are placeholders and the USSD steps use placeholder codes — wire the real artwork and codes before build.</div>
+</div>
+  </div>
+<script>
+(function(){
+  var pchips=[].slice.call(document.querySelectorAll('#mc-pchips .chip'));
+  var schips=[].slice.call(document.querySelectorAll('#mc-status .chip'));
+  var mrows=[].slice.call(document.querySelectorAll('#mc-list .row'));
+  var pf='all',sf='all';
+  function applyMC(){mrows.forEach(function(r){var okp=pf==='all'||r.getAttribute('data-product')===pf;var oks=sf==='all'||r.getAttribute('data-status')===sf;r.style.display=(okp&&oks)?'':'none';});}
+  pchips.forEach(function(c){c.onclick=function(){pchips.forEach(function(x){x.classList.remove('on')});c.classList.add('on');pf=c.getAttribute('data-p');applyMC();};});
+  schips.forEach(function(c){c.onclick=function(){schips.forEach(function(x){x.classList.remove('on')});c.classList.add('on');sf=c.getAttribute('data-s');applyMC();};});
+
+  var ovb=[].slice.call(document.querySelectorAll('#ov-buckets .chip'));
+  var ovlist=document.getElementById('ov-list');
+  var ovrows=[].slice.call(document.querySelectorAll('#ov-list .row'));
+  var ovgap=document.getElementById('ov-gap');
+  var ovOrig=ovlist?[].slice.call(ovlist.children):[];
+  if(ovb.length){ovb.forEach(function(c){c.onclick=function(){
+    ovb.forEach(function(x){x.classList.remove('on')});c.classList.add('on');
+    var v=c.getAttribute('data-par');
+    if(v==='all'){ovOrig.forEach(function(el){ovlist.appendChild(el);if(el.classList.contains('row'))el.style.display='';});if(ovgap)ovgap.style.display='';}
+    else{if(ovgap)ovgap.style.display='none';var vis=ovrows.filter(function(r){return r.getAttribute('data-par')===v;});if(v==='0-30')vis.sort(function(a,b){return(+a.getAttribute('data-days'))-(+b.getAttribute('data-days'));});ovrows.forEach(function(r){r.style.display='none';});vis.forEach(function(r){r.style.display='';ovlist.appendChild(r);});}
+  };});}
+
+  var sl=document.getElementById('up-slider');
+  var counts={1:5,3:23,7:97,14:193,30:242};
+  function countFor(n){var keys=[1,3,7,14,30];for(var i=0;i<keys.length;i++){if(n<=keys[i])return counts[keys[i]];}return 242;}
+  if(sl){var val=document.getElementById('up-val'),cnt=document.getElementById('up-cnt');
+    var items=[].slice.call(document.querySelectorAll('#up-list .up-item'));
+    sl.oninput=function(){var n=+sl.value;val.textContent=n+(n===1?' day':' days');
+      items.forEach(function(it){var d=+it.getAttribute('data-days');it.style.display=(d<=n)?'':'none';});
+      cnt.innerHTML='<b>'+countFor(n)+'</b> customers due within '+n+(n===1?' day':' days');};}
+
+  var TEXTS={
+    airtel:['Airtel Money','AM','#ED1C24','Pay your Ofeefee unit with Airtel Money:\n1. Dial *211#.\n2. Choose Pay Bill / Merchant Payment.\n3. Enter Ofeefee merchant code: [AIRTEL CODE].\n4. Enter your Ofeefee contract number.\n5. Enter the amount to pay (in MWK).\n6. Confirm with your Airtel Money PIN.\nKeep the confirmation SMS as your receipt.'],
+    tnm:['TNM Mpamba','TM','#00A550','Pay your Ofeefee unit with TNM Mpamba:\n1. Dial *444#.\n2. Choose Pay Merchant / Bill.\n3. Enter Ofeefee merchant code: [TNM CODE].\n4. Enter your Ofeefee contract number.\n5. Enter the amount to pay (in MWK).\n6. Confirm with your Mpamba PIN.\nKeep the confirmation SMS as your receipt.']
+  };
+  window.piOpen=function(k){var t=TEXTS[k];if(!t)return;
+    document.getElementById('pi-modal-nm').textContent=t[0];
+    var lg=document.getElementById('pi-modal-lg');lg.textContent=t[1];lg.style.background=t[2];
+    document.getElementById('pi-poster-t').textContent=t[0]+' poster';
+    document.getElementById('pi-poster-op').textContent=t[0];
+    document.getElementById('pi-copy-txt').textContent=t[3];
+    document.getElementById('pi-modal').classList.add('show');};
+  window.piClose=function(){document.getElementById('pi-modal').classList.remove('show');};
+  window.piCopy=function(){var txt=document.getElementById('pi-copy-txt').textContent;var b=document.getElementById('pi-copy-btn');try{navigator.clipboard.writeText(txt);}catch(e){}b.classList.add('ok');var o=b.textContent;b.textContent='✓ Copied';setTimeout(function(){b.textContent=o;b.classList.remove('ok');},1400);};
+  var pm=document.getElementById('pi-modal');if(pm)pm.addEventListener('click',function(e){if(e.target===this)window.piClose();});
+})();
+</script>
+</body>
+</html>
